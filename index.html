@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2342" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Predial C&O" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Painel Financeiro - Carteira de Clientes</title>
+  <style>
+    :root {
+      --navy: #0f2342;
+      --navy-mid: #1a365d;
+      --gold: #c59b27;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+      color: #fff; border-bottom: 3px solid var(--gold);
+      padding: 14px 16px;
+    }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 16px; font-weight: 800; }
+    .status-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; font-size: 11px; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.16); }
+    .pill.offline { background: #fee2e2; color: #991b1b; }
+    .pill.online { background: #dcfce7; color: #166534; }
+    .btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 17px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .box-title { font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .bar-wrap { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #e2e8f0; }
+    .bar-seg { height: 100%; cursor: pointer; }
+    .search { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .item { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-name { font-weight: 800; color: var(--navy); font-size: 14px; }
+    .item-val { font-weight: 800; color: var(--navy); font-size: 14px; white-space: nowrap; }
+    .item-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 7px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+    .unid-in { width: 64px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center; }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto; padding: 16px; }
+    .row-kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; gap: 10px; }
+    .row-kv span:first-child { color: var(--muted); font-weight: 700; }
+    .row-kv span:last-child { font-weight: 700; text-align: right; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <h1>Painel Financeiro - Carteira de Clientes</h1>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-gold" onclick="abrirLancamento()">+ Competência</button>
+        <button class="btn btn-light" onclick="sincronizarAgora()">Sincronizar</button>
+      </div>
+    </div>
+    <div class="status-row">
+      <span id="netPill" class="pill online">Online</span>
+      <span id="queuePill" class="pill">Pendentes: 0</span>
+      <span id="compPill" class="pill">Base 90d: —</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-lbl">Média 90d Filtrada</div><div class="kpi-val" id="kpiMedia">R$ 0,00</div></div>
+      <div class="kpi"><div class="kpi-lbl">Condomínios / Unid.</div><div class="kpi-val" id="kpiQtd">0 / 0</div></div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">Por Garantidora</div>
+      <div id="chipsGar" class="chips"></div>
+      <div id="barGar" class="bar-wrap"></div>
+    </div>
+
+    <input id="busca" class="search" placeholder="Buscar condomínio, código, consultor ou síndico..." oninput="render()" />
+    <div id="lista" class="list"></div>
+  </div>
+
+  <div id="modalFicha" class="modal" onclick="fecharModal('modalFicha')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="fTitulo" style="color:var(--navy);font-size:15px;"></strong>
+        <button class="btn btn-light" style="color:var(--navy);background:#e2e8f0;" onclick="fecharModal('modalFicha')">Fechar</button>
+      </div>
+      <div id="fBody"></div>
+    </div>
+  </div>
+
+  <div id="modalLanc" class="modal" onclick="fecharModal('modalLanc')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <strong style="color:var(--navy);font-size:15px;display:block;margin-bottom:10px;">Lançar Competência (Fila Offline)</strong>
+      <label style="font-size:11px;font-weight:700;">Competência (AAAA-MM)</label>
+      <input id="lComp" type="month" value="2026-12" class="search" />
+      <label style="font-size:11px;font-weight:700;">Condomínio (nome exato ou cadastro)</label>
+      <input id="lNome" class="search" placeholder="Ex.: Premiatto" />
+      <label style="font-size:11px;font-weight:700;">Valor Total Arrecadado</label>
+      <input id="lTotal" class="search" placeholder="Ex.: 120500,00" />
+      <label style="font-size:11px;font-weight:700;">Taxa Condominial 01.01</label>
+      <input id="l0101" class="search" placeholder="Ex.: 74000,00" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-light" style="color:var(--navy);background:#e2e8f0;" onclick="fecharModal('modalLanc')">Cancelar</button>
+        <button class="btn btn-gold" onclick="enfileirarCompetencia()">Salvar na Fila</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbywIKMkQtKZcaZ9LL14aJPd8MuPI-DB8NtkF56O_qSQwxk9SAdRyrfG6tOwg5H9F9y_YA/exec';
+    const KEY_CACHE = 'predial_co_items_cache';
+    const KEY_QUEUE = 'predial_co_sync_queue';
+    const KEY_META = 'predial_co_meta_cache';
+    const PALETTE = ['#0f2342','#2563eb','#c59b27','#059669','#7c3aed','#db2777','#ea580c','#0891b2','#4f46e5','#65a30d'];
+
+    let STATE = { itens: [], comps: [], headers: [], selectedGar: new Set(), syncing: false };
+    const fmtBRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function loadCache() {
+      try {
+        STATE.itens = JSON.parse(localStorage.getItem(KEY_CACHE) || '[]');
+        const meta = JSON.parse(localStorage.getItem(KEY_META) || '{}');
+        STATE.comps = meta.competencias90d || [];
+        STATE.headers = meta.condHeaders || [];
+      } catch (e) {}
+    }
+
+    function saveCache(payload) {
+      if (payload.itens) STATE.itens = payload.itens;
+      if (payload.competencias90d) STATE.comps = payload.competencias90d;
+      if (payload.condHeaders) STATE.headers = payload.condHeaders;
+      localStorage.setItem(KEY_CACHE, JSON.stringify(STATE.itens));
+      localStorage.setItem(KEY_META, JSON.stringify({ competencias90d: STATE.comps, condHeaders: STATE.headers }));
+    }
+
+    function getQueue() {
+      try { return JSON.parse(localStorage.getItem(KEY_QUEUE) || '[]'); } catch (e) { return []; }
+    }
+    function setQueue(q) { localStorage.setItem(KEY_QUEUE, JSON.stringify(q)); updatePills(); }
+
+    function updatePills() {
+      const online = navigator.onLine;
+      const net = document.getElementById('netPill');
+      net.textContent = online ? 'Online' : 'Offline';
+      net.className = 'pill ' + (online ? 'online' : 'offline');
+      document.getElementById('queuePill').textContent = 'Pendentes: ' + getQueue().length;
+      document.getElementById('compPill').textContent = 'Base 90d: ' + (STATE.comps.join(', ') || '—');
+    }
+
+    async function fetchRemote() {
+      if (!navigator.onLine || !API_URL.startsWith('http')) return;
+      try {
+        const res = await fetch(API_URL, { method: 'GET' });
+        const data = await res.json();
+        if (data && data.ok) {
+          saveCache(data);
+          render();
+        }
+      } catch (e) {}
+    }
+
+    async function sincronizarAgora() {
+      updatePills();
+      const queue = getQueue();
+      if (!navigator.onLine || !API_URL.startsWith('http')) {
+        await fetchRemote();
+        return;
+      }
+      if (queue.length === 0 || STATE.syncing) {
+        await fetchRemote();
+        return;
+      }
+      STATE.syncing = true;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ items: queue })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          const done = new Set(data.processedIds || []);
+          setQueue(getQueue().filter(x => !done.has(x.id)));
+          saveCache(data);
+          render();
+        }
+      } catch (e) {}
+      STATE.syncing = false;
+      updatePills();
+    }
+
+    function alterarUnidades(chave, val) {
+      const item = STATE.itens.find(i => i.chave === chave);
+      if (!item) return;
+      const num = parseInt(val, 10);
+      item.qtd_unidades = (!isNaN(num) && num > 0) ? num : null;
+      if (item.cadastro) item.cadastro.QTD_UNIDADES = item.qtd_unidades ? String(item.qtd_unidades) : '';
+      saveCache({ itens: STATE.itens });
+
+      const q = getQueue();
+      q.push({
+        id: 'UNID_' + chave + '_' + Date.now(),
+        type: 'UPDATE_UNIDADES',
+        cod_groupcom: item.cod_groupcom,
+        condominio: item.condominio,
+        qtd_unidades: item.qtd_unidades
+      });
+      setQueue(q);
+      render();
+      if (navigator.onLine) sincronizarAgora();
+    }
+
+    function abrirLancamento() { document.getElementById('modalLanc').classList.add('open'); }
+    function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function parseNum(v) {
+      const s = String(v || '').trim();
+      return s.includes(',') ? (parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0) : (parseFloat(s) || 0);
+    }
+
+    function enfileirarCompetencia() {
+      const comp = document.getElementById('lComp').value.trim();
+      const nome = document.getElementById('lNome').value.trim();
+      const total = parseNum(document.getElementById('lTotal').value);
+      const taxa = parseNum(document.getElementById('l0101').value);
+      if (!comp || !nome) return;
+
+      const found = STATE.itens.find(i => i.condominio.toLowerCase() === nome.toLowerCase());
+      const q = getQueue();
+      q.push({
+        id: 'COMP_' + comp + '_' + nome + '_' + Date.now(),
+        type: 'UPSERT_COMPETENCIA',
+        competencia: comp,
+        cod_groupcom: found ? found.cod_groupcom : '',
+        condominio: nome,
+        garantidora: found ? found.garantidora : 'NÃO INFORMADA',
+        valor_total: total,
+        valor_0101: taxa
+      });
+      setQueue(q);
+      fecharModal('modalLanc');
+      if (navigator.onLine) sincronizarAgora();
+    }
+
+    function abrirFicha(chave) {
+      const item = STATE.itens.find(i => i.chave === chave);
+      if (!item) return;
+      document.getElementById('fTitulo').textContent = item.condominio;
+      const cad = item.cadastro || {};
+      const keys = STATE.headers.length ? STATE.headers : Object.keys(cad);
+      document.getElementById('fBody').innerHTML = keys.map(k =>
+        `<div class="row-kv"><span>${k}</span><span>${cad[k] || '—'}</span></div>`
+      ).join('');
+      document.getElementById('modalFicha').classList.add('open');
+    }
+
+    function toggleGar(g) {
+      if (STATE.selectedGar.has(g)) STATE.selectedGar.delete(g); else STATE.selectedGar.add(g);
+      render();
+    }
+
+    function render() {
+      updatePills();
+      const mapGar = {};
+      let totalGeral = 0;
+      STATE.itens.forEach(i => {
+        const g = i.garantidora || 'NÃO INFORMADA';
+        mapGar[g] = (mapGar[g] || 0) + (Number(i.media_90d) || 0);
+        totalGeral += Number(i.media_90d) || 0;
+      });
+      const gars = Object.entries(mapGar).sort((a, b) => b[1] - a[1]);
+
+      document.getElementById('chipsGar').innerHTML = gars.map(([g, v]) =>
+        `<button class="chip ${STATE.selectedGar.has(g) ? 'active' : ''}" onclick="toggleGar('${g.replace(/'/g,"\\'")}')">${g} • ${fmtBRL(v)}</button>`
+      ).join('');
+
+      document.getElementById('barGar').innerHTML = gars.map(([g, v], idx) => {
+        const pct = totalGeral > 0 ? (v / totalGeral) * 100 : 0;
+        return `<div class="bar-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${g}: ${pct.toFixed(1)}%" onclick="toggleGar('${g.replace(/'/g,"\\'")}')"></div>`;
+      }).join('');
+
+      const q = document.getElementById('busca').value.trim().toLowerCase();
+      const filtrados = STATE.itens.filter(i => {
+        if (STATE.selectedGar.size && !STATE.selectedGar.has(i.garantidora)) return false;
+        if (!q) return true;
+        return [i.condominio, i.cod_groupcom, i.garantidora, i.cadastro?.CONSULTOR, i.cadastro?.SINDICO].join(' ').toLowerCase().includes(q);
+      });
+
+      const somaMedia = filtrados.reduce((s, i) => s + (Number(i.media_90d) || 0), 0);
+      const somaUnid = filtrados.reduce((s, i) => s + (Number(i.qtd_unidades) || 0), 0);
+      document.getElementById('kpiMedia').textContent = fmtBRL(somaMedia);
+      document.getElementById('kpiQtd').textContent = `${filtrados.length} / ${somaUnid}`;
+
+      document.getElementById('lista').innerHTML = filtrados.map(i => `
+        <div class="item">
+          <div class="item-top">
+            <div>
+              <div class="item-name" onclick="abrirFicha('${i.chave}')">${i.condominio}</div>
+              <div style="font-size:11px;color:var(--muted);">Cód. ${i.cod_groupcom || '—'} • ${i.garantidora} • ${i.cadastro?.CONSULTOR || '—'}</div>
+            </div>
+            <div class="item-val">${fmtBRL(i.media_90d)}</div>
+          </div>
+          <div class="item-meta">
+            <label>Unid.: <input class="unid-in" type="number" min="1" value="${i.qtd_unidades || ''}" onchange="alterarUnidades('${i.chave}', this.value)" /></label>
+            <span>01.01: ${fmtBRL(i.media_0101)}</span>
+            <button class="btn btn-light" style="color:var(--navy);background:#e2e8f0;padding:4px 8px;" onclick="abrirFicha('${i.chave}')">Ficha</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+    window.addEventListener('online', sincronizarAgora);
+    window.addEventListener('offline', updatePills);
+
+    loadCache();
+    render();
+    fetchRemote();
+  </script>
+</body>
+</html>

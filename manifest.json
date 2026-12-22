@@ -1,11 +1,8 @@
 {
-  "name": "Painel Financeiro - Carteira de Clientes",
-  "short_name": "Predial C&O",
-  "description": "Consulta offline-first de condomínios, unidades, média 90 dias e garantidoras.",
+  "name": "Predial APP",
+  "short_name": "Predial APP",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0f2342",
   "theme_color": "#0f2342",
   "icons": [

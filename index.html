@@ -6,15 +6,19 @@
   <meta name="theme-color" content="#0f2342" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Predial C&O" />
+  <meta name="apple-mobile-web-app-title" content="Predial APP" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Painel Financeiro - Carteira de Clientes</title>
+  <title>Predial APP</title>
   <style>
     :root {
       --navy: #0f2342;
       --navy-mid: #1a365d;
       --gold: #c59b27;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
       --bg: #f1f5f9;
       --card: #ffffff;
       --border: #e2e8f0;
@@ -23,326 +27,528 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
     header {
       position: sticky; top: 0; z-index: 30;
       background: linear-gradient(135deg, var(--navy), var(--navy-mid));
       color: #fff; border-bottom: 3px solid var(--gold);
-      padding: 14px 16px;
+      padding: 13px 16px;
     }
-    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    h1 { font-size: 16px; font-weight: 800; }
-    .status-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; font-size: 11px; }
-    .pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.16); }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); }
+    h1 { font-size: 16.5px; font-weight: 800; line-height: 1.1; }
+    .sub-brand { font-size: 10.5px; color: #cbd5e1; font-weight: 500; }
+    .btn-sync {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .status-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; font-size: 10.5px; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.16); color: #fff; }
     .pill.offline { background: #fee2e2; color: #991b1b; }
     .pill.online { background: #dcfce7; color: #166534; }
-    .btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .btn-gold { background: var(--gold); color: var(--navy); }
-    .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
-    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
-    .kpi-val { font-size: 17px; font-weight: 800; color: var(--navy); margin-top: 3px; }
-    .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .box-title { font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 8px; }
+
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .sec-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--navy); margin: 4px 2px 10px; display: flex; align-items: center; gap: 7px;
+    }
+    .sec-title::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--gold); }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 13px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+    }
+    .kpi.full { grid-column: span 2; border-left: 4px solid var(--gold); }
+    .kpi.alert { border-left: 4px solid var(--amber); }
+    .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; line-height: 1.1; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+    /* Botões rápidos na Home */
+    .nav-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+    .nav-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .nav-card:active { transform: scale(0.98); }
+    .nc-left { display: flex; align-items: center; gap: 12px; }
+    .nc-ico {
+      width: 42px; height: 42px; border-radius: 11px; background: #ebf1f8;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .nc-title { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+    .nc-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .nc-arrow { font-size: 18px; color: var(--muted); font-weight: 700; }
+
+    /* Cards genéricos */
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px; margin-bottom: 12px; }
+    .box-title { font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 9px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip { border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .chip { border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--text); }
     .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .bar-wrap { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #e2e8f0; }
+
+    .bar-wrap { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin-bottom: 10px; }
     .bar-seg { height: 100%; cursor: pointer; }
-    .search { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+    .gar-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+    .gar-row:last-child { border-bottom: none; }
+
+    /* Clientes */
+    .search { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; margin-bottom: 10px; background: #fff; }
     .list { display: flex; flex-direction: column; gap: 8px; }
-    .item { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
-    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .item-name { font-weight: 800; color: var(--navy); font-size: 14px; }
-    .item-val { font-weight: 800; color: var(--navy); font-size: 14px; white-space: nowrap; }
-    .item-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 7px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
-    .unid-in { width: 64px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center; }
+    .cli-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; cursor: pointer; }
+    .cli-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cli-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-warn { background: #fef3c7; color: #92400e; }
+    .b-err { background: #fee2e2; color: #991b1b; }
+    .cli-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+
+    /* Produção - Barras de Progressão */
+    .prog-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+    .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #dc2626 0%, #f59e0b 50%, #16a34a 100%); transition: width 0.3s ease; }
+    .gestor-row { padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+    .gestor-row:last-child { border-bottom: none; }
+    .gestor-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--navy); }
+
+    /* Navegação Inferior (4 abas) */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 700; padding: 4px 2px;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn.active { color: var(--navy); }
+
+    /* Modal Ficha */
     .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
     .modal.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto; padding: 16px; }
-    .row-kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; gap: 10px; }
+    .modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; padding: 16px; }
+    .row-kv { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; gap: 10px; }
     .row-kv span:first-child { color: var(--muted); font-weight: 700; }
-    .row-kv span:last-child { font-weight: 700; text-align: right; }
+    .row-kv span:last-child { font-weight: 700; text-align: right; color: var(--navy); }
   </style>
 </head>
 <body>
   <header>
     <div class="top-row">
-      <h1>Painel Financeiro - Carteira de Clientes</h1>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-gold" onclick="abrirLancamento()">+ Competência</button>
-        <button class="btn btn-light" onclick="sincronizarAgora()">Sincronizar</button>
+      <div class="brand">
+        <img src="./icon-192.png" alt="Predial APP" />
+        <div>
+          <h1>Predial APP</h1>
+          <div class="sub-brand">Painel Executivo • Somente Consulta</div>
+        </div>
       </div>
+      <button class="btn-sync" onclick="fetchRemote()">↻ Atualizar</button>
     </div>
     <div class="status-row">
       <span id="netPill" class="pill online">Online</span>
-      <span id="queuePill" class="pill">Pendentes: 0</span>
-      <span id="compPill" class="pill">Base 90d: —</span>
+      <span id="updPill" class="pill">Atualizado: —</span>
     </div>
   </header>
 
   <div class="wrap">
-    <div class="kpis">
-      <div class="kpi"><div class="kpi-lbl">Média 90d Filtrada</div><div class="kpi-val" id="kpiMedia">R$ 0,00</div></div>
-      <div class="kpi"><div class="kpi-lbl">Condomínios / Unid.</div><div class="kpi-val" id="kpiQtd">0 / 0</div></div>
-    </div>
+    <!-- 1. HOME (RESUMO EXECUTIVO) -->
+    <section id="view-home" class="view active">
+      <div class="sec-title">Resumo da Carteira</div>
+      <div class="kpi-grid">
+        <div class="kpi full">
+          <div class="kpi-lbl">Faturado no Último Mês (<span id="hUltComp">—</span>)</div>
+          <div class="kpi-val" id="hFaturado">R$ 0,00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Condomínios Ativos</div>
+          <div class="kpi-val" id="hConds">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Total de Unidades</div>
+          <div class="kpi-val" id="hUnids">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Entradas / Saídas</div>
+          <div class="kpi-val" id="hMov">+0 / -0</div>
+          <div class="kpi-sub">No ano de <span id="hAnoMov">2026</span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Assembleias no Ano</div>
+          <div class="kpi-val" id="hAsm">—</div>
+          <div class="kpi-sub" id="hAsmSub">Vincule ID no script</div>
+        </div>
+        <div class="kpi full alert" onclick="switchView('cli'); setFiltroCli('mandato60');">
+          <div class="kpi-lbl">Mandatos Vencendo em até 60 Dias</div>
+          <div class="kpi-val" id="hMandatos">0</div>
+          <div class="kpi-sub">Toque para listar os condomínios em alerta →</div>
+        </div>
+      </div>
 
-    <div class="box">
-      <div class="box-title">Por Garantidora</div>
-      <div id="chipsGar" class="chips"></div>
-      <div id="barGar" class="bar-wrap"></div>
-    </div>
+      <div class="sec-title">Acessar Painéis</div>
+      <div class="nav-cards">
+        <div class="nav-card" onclick="switchView('fin')">
+          <div class="nc-left">
+            <div class="nc-ico">💰</div>
+            <div>
+              <div class="nc-title">Financeiro</div>
+              <div class="nc-desc">Garantidoras, ticket médio e faturamento</div>
+            </div>
+          </div>
+          <span class="nc-arrow">›</span>
+        </div>
+        <div class="nav-card" onclick="switchView('cli')">
+          <div class="nc-left">
+            <div class="nc-ico">🏢</div>
+            <div>
+              <div class="nc-title">Clientes</div>
+              <div class="nc-desc">Condomínios, síndicos, consultores e mandatos</div>
+            </div>
+          </div>
+          <span class="nc-arrow">›</span>
+        </div>
+        <div class="nav-card" onclick="switchView('prod')">
+          <div class="nc-left">
+            <div class="nc-ico">📈</div>
+            <div>
+              <div class="nc-title">Produção</div>
+              <div class="nc-desc">Barras de rateio por gestor e recepção</div>
+            </div>
+          </div>
+          <span class="nc-arrow">›</span>
+        </div>
+      </div>
+    </section>
 
-    <input id="busca" class="search" placeholder="Buscar condomínio, código, consultor ou síndico..." oninput="render()" />
-    <div id="lista" class="list"></div>
+    <!-- 2. FINANCEIRO -->
+    <section id="view-fin" class="view">
+      <div class="sec-title">Indicadores Financeiros</div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl">Último Mês</div>
+          <div class="kpi-val" id="fUltMes">R$ 0,00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Média 90 Dias</div>
+          <div class="kpi-val" id="fMedia90">R$ 0,00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Ticket Médio / Cond.</div>
+          <div class="kpi-val" id="fTicketCond">R$ 0,00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Ticket Médio / Unid.</div>
+          <div class="kpi-val" id="fTicketUnid">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">Filtro por Garantidora</div>
+        <div id="chipsGar" class="chips"></div>
+        <div id="barGar" class="bar-wrap"></div>
+        <div id="tabelaGar"></div>
+      </div>
+    </section>
+
+    <!-- 3. CLIENTES -->
+    <section id="view-cli" class="view">
+      <div class="sec-title">Consulta da Carteira</div>
+      <div class="chips" style="margin-bottom:8px;">
+        <button id="fcli-todos" class="chip active" onclick="setFiltroCli('todos')">Todos</button>
+        <button id="fcli-mandato60" class="chip" onclick="setFiltroCli('mandato60')">Mandato ≤ 60d</button>
+      </div>
+      <input id="buscaCli" class="search" placeholder="Buscar condomínio, síndico ou consultor..." oninput="renderClientes()" />
+      <div id="listaCli" class="list"></div>
+    </section>
+
+    <!-- 4. PRODUÇÃO -->
+    <section id="view-prod" class="view">
+      <div class="sec-title">Progresso do Rateio (Empresa)</div>
+      <div class="box" id="boxRateioGlobal">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <strong style="color:var(--navy);font-size:15px;">Total da Empresa</strong>
+          <strong id="rGlobalPct" style="color:var(--navy);font-size:18px;">0%</strong>
+        </div>
+        <div class="prog-track"><div id="rGlobalBar" class="prog-fill" style="width:0%;"></div></div>
+        <div id="rGlobalSub" style="font-size:11.5px;color:var(--muted);font-weight:600;">Conecte o ID_RATEIO no Code_CO_PWA.gs</div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">Por Gestor / Consultor</div>
+        <div id="listaGestores"></div>
+      </div>
+
+      <div class="sec-title">Indicador de Recepção</div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl">Atendimentos (7 dias)</div>
+          <div class="kpi-val" id="pRec7d">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Hoje / Total Log</div>
+          <div class="kpi-val" id="pRecHoje">0 / 0</div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div id="modalFicha" class="modal" onclick="fecharModal('modalFicha')">
+  <!-- NAVEGAÇÃO INFERIOR FIXA -->
+  <nav class="bottom-nav">
+    <button id="nav-home" class="nav-btn active" onclick="switchView('home')">
+      <span class="ico">🏠</span><span>Home</span>
+    </button>
+    <button id="nav-fin" class="nav-btn" onclick="switchView('fin')">
+      <span class="ico">💰</span><span>Financeiro</span>
+    </button>
+    <button id="nav-cli" class="nav-btn" onclick="switchView('cli')">
+      <span class="ico">🏢</span><span>Clientes</span>
+    </button>
+    <button id="nav-prod" class="nav-btn" onclick="switchView('prod')">
+      <span class="ico">📈</span><span>Produção</span>
+    </button>
+  </nav>
+
+  <!-- MODAL FICHA DO CLIENTE -->
+  <div id="modalCli" class="modal" onclick="fecharModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong id="fTitulo" style="color:var(--navy);font-size:15px;"></strong>
-        <button class="btn btn-light" style="color:var(--navy);background:#e2e8f0;" onclick="fecharModal('modalFicha')">Fechar</button>
+        <strong id="mTitulo" style="color:var(--navy);font-size:15px;"></strong>
+        <button class="chip" onclick="fecharModal()">Fechar</button>
       </div>
-      <div id="fBody"></div>
-    </div>
-  </div>
-
-  <div id="modalLanc" class="modal" onclick="fecharModal('modalLanc')">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <strong style="color:var(--navy);font-size:15px;display:block;margin-bottom:10px;">Lançar Competência (Fila Offline)</strong>
-      <label style="font-size:11px;font-weight:700;">Competência (AAAA-MM)</label>
-      <input id="lComp" type="month" value="2026-12" class="search" />
-      <label style="font-size:11px;font-weight:700;">Condomínio (nome exato ou cadastro)</label>
-      <input id="lNome" class="search" placeholder="Ex.: Premiatto" />
-      <label style="font-size:11px;font-weight:700;">Valor Total Arrecadado</label>
-      <input id="lTotal" class="search" placeholder="Ex.: 120500,00" />
-      <label style="font-size:11px;font-weight:700;">Taxa Condominial 01.01</label>
-      <input id="l0101" class="search" placeholder="Ex.: 74000,00" />
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="btn btn-light" style="color:var(--navy);background:#e2e8f0;" onclick="fecharModal('modalLanc')">Cancelar</button>
-        <button class="btn btn-gold" onclick="enfileirarCompetencia()">Salvar na Fila</button>
-      </div>
+      <div id="mBody"></div>
     </div>
   </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbywIKMkQtKZcaZ9LL14aJPd8MuPI-DB8NtkF56O_qSQwxk9SAdRyrfG6tOwg5H9F9y_YA/exec';
-    const KEY_CACHE = 'predial_co_items_cache';
-    const KEY_QUEUE = 'predial_co_sync_queue';
-    const KEY_META = 'predial_co_meta_cache';
-    const PALETTE = ['#0f2342','#2563eb','#c59b27','#059669','#7c3aed','#db2777','#ea580c','#0891b2','#4f46e5','#65a30d'];
+    const KEY_CACHE = 'predial_app_executivo_cache_v1';
+    const PALETTE = ['#0f2342','#2563eb','#c59b27','#16a34a','#7c3aed','#db2777','#ea580c','#0891b2','#4f46e5','#65a30d'];
 
-    let STATE = { itens: [], comps: [], headers: [], selectedGar: new Set(), syncing: false };
+    let DATA = { resumoHome: {}, financeiro: { itens: [] }, clientes: [], producao: { rateio: { gestores: [] }, recepcao: {} } };
+    let selectedGar = new Set();
+    let filtroCli = 'todos';
+
     const fmtBRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function switchView(v) {
+      ['home', 'fin', 'cli', 'prod'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('active', id === v);
+        document.getElementById('nav-' + id).classList.toggle('active', id === v);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNet() {
+      const online = navigator.onLine;
+      const el = document.getElementById('netPill');
+      el.textContent = online ? 'Online' : 'Offline (Cache)';
+      el.className = 'pill ' + (online ? 'online' : 'offline');
+    }
 
     function loadCache() {
       try {
-        STATE.itens = JSON.parse(localStorage.getItem(KEY_CACHE) || '[]');
-        const meta = JSON.parse(localStorage.getItem(KEY_META) || '{}');
-        STATE.comps = meta.competencias90d || [];
-        STATE.headers = meta.condHeaders || [];
+        const raw = localStorage.getItem(KEY_CACHE);
+        if (raw) DATA = JSON.parse(raw);
       } catch (e) {}
-    }
-
-    function saveCache(payload) {
-      if (payload.itens) STATE.itens = payload.itens;
-      if (payload.competencias90d) STATE.comps = payload.competencias90d;
-      if (payload.condHeaders) STATE.headers = payload.condHeaders;
-      localStorage.setItem(KEY_CACHE, JSON.stringify(STATE.itens));
-      localStorage.setItem(KEY_META, JSON.stringify({ competencias90d: STATE.comps, condHeaders: STATE.headers }));
-    }
-
-    function getQueue() {
-      try { return JSON.parse(localStorage.getItem(KEY_QUEUE) || '[]'); } catch (e) { return []; }
-    }
-    function setQueue(q) { localStorage.setItem(KEY_QUEUE, JSON.stringify(q)); updatePills(); }
-
-    function updatePills() {
-      const online = navigator.onLine;
-      const net = document.getElementById('netPill');
-      net.textContent = online ? 'Online' : 'Offline';
-      net.className = 'pill ' + (online ? 'online' : 'offline');
-      document.getElementById('queuePill').textContent = 'Pendentes: ' + getQueue().length;
-      document.getElementById('compPill').textContent = 'Base 90d: ' + (STATE.comps.join(', ') || '—');
     }
 
     async function fetchRemote() {
-      if (!navigator.onLine || !API_URL.startsWith('http')) return;
+      updateNet();
+      if (!navigator.onLine) return;
       try {
         const res = await fetch(API_URL, { method: 'GET' });
-        const data = await res.json();
-        if (data && data.ok) {
-          saveCache(data);
-          render();
+        const json = await res.json();
+        if (json && json.ok) {
+          DATA = json;
+          localStorage.setItem(KEY_CACHE, JSON.stringify(DATA));
+          renderAll();
         }
       } catch (e) {}
     }
 
-    async function sincronizarAgora() {
-      updatePills();
-      const queue = getQueue();
-      if (!navigator.onLine || !API_URL.startsWith('http')) {
-        await fetchRemote();
-        return;
-      }
-      if (queue.length === 0 || STATE.syncing) {
-        await fetchRemote();
-        return;
-      }
-      STATE.syncing = true;
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ items: queue })
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          const done = new Set(data.processedIds || []);
-          setQueue(getQueue().filter(x => !done.has(x.id)));
-          saveCache(data);
-          render();
-        }
-      } catch (e) {}
-      STATE.syncing = false;
-      updatePills();
-    }
-
-    function alterarUnidades(chave, val) {
-      const item = STATE.itens.find(i => i.chave === chave);
-      if (!item) return;
-      const num = parseInt(val, 10);
-      item.qtd_unidades = (!isNaN(num) && num > 0) ? num : null;
-      if (item.cadastro) item.cadastro.QTD_UNIDADES = item.qtd_unidades ? String(item.qtd_unidades) : '';
-      saveCache({ itens: STATE.itens });
-
-      const q = getQueue();
-      q.push({
-        id: 'UNID_' + chave + '_' + Date.now(),
-        type: 'UPDATE_UNIDADES',
-        cod_groupcom: item.cod_groupcom,
-        condominio: item.condominio,
-        qtd_unidades: item.qtd_unidades
-      });
-      setQueue(q);
-      render();
-      if (navigator.onLine) sincronizarAgora();
-    }
-
-    function abrirLancamento() { document.getElementById('modalLanc').classList.add('open'); }
-    function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
-
-    function parseNum(v) {
-      const s = String(v || '').trim();
-      return s.includes(',') ? (parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0) : (parseFloat(s) || 0);
-    }
-
-    function enfileirarCompetencia() {
-      const comp = document.getElementById('lComp').value.trim();
-      const nome = document.getElementById('lNome').value.trim();
-      const total = parseNum(document.getElementById('lTotal').value);
-      const taxa = parseNum(document.getElementById('l0101').value);
-      if (!comp || !nome) return;
-
-      const found = STATE.itens.find(i => i.condominio.toLowerCase() === nome.toLowerCase());
-      const q = getQueue();
-      q.push({
-        id: 'COMP_' + comp + '_' + nome + '_' + Date.now(),
-        type: 'UPSERT_COMPETENCIA',
-        competencia: comp,
-        cod_groupcom: found ? found.cod_groupcom : '',
-        condominio: nome,
-        garantidora: found ? found.garantidora : 'NÃO INFORMADA',
-        valor_total: total,
-        valor_0101: taxa
-      });
-      setQueue(q);
-      fecharModal('modalLanc');
-      if (navigator.onLine) sincronizarAgora();
-    }
-
-    function abrirFicha(chave) {
-      const item = STATE.itens.find(i => i.chave === chave);
-      if (!item) return;
-      document.getElementById('fTitulo').textContent = item.condominio;
-      const cad = item.cadastro || {};
-      const keys = STATE.headers.length ? STATE.headers : Object.keys(cad);
-      document.getElementById('fBody').innerHTML = keys.map(k =>
-        `<div class="row-kv"><span>${k}</span><span>${cad[k] || '—'}</span></div>`
-      ).join('');
-      document.getElementById('modalFicha').classList.add('open');
+    function setFiltroCli(f) {
+      filtroCli = f;
+      document.getElementById('fcli-todos').classList.toggle('active', f === 'todos');
+      document.getElementById('fcli-mandato60').classList.toggle('active', f === 'mandato60');
+      renderClientes();
     }
 
     function toggleGar(g) {
-      if (STATE.selectedGar.has(g)) STATE.selectedGar.delete(g); else STATE.selectedGar.add(g);
-      render();
+      if (selectedGar.has(g)) selectedGar.delete(g); else selectedGar.add(g);
+      renderFinanceiro();
     }
 
-    function render() {
-      updatePills();
+    function renderHome() {
+      const r = DATA.resumoHome || {};
+      document.getElementById('hUltComp').textContent = r.ultCompetencia || '—';
+      document.getElementById('hFaturado').textContent = fmtBRL(r.faturadoUltMes);
+      document.getElementById('hConds').textContent = r.qtdCondominios || 0;
+      document.getElementById('hUnids').textContent = (r.totalUnidades || 0).toLocaleString('pt-BR');
+      document.getElementById('hMov').textContent = `+${r.entradasAno || 0} / -${r.saidasAno || 0}`;
+      document.getElementById('hAnoMov').textContent = r.ano || 2026;
+      document.getElementById('hMandatos').textContent = r.mandatos60d || 0;
+
+      if (r.assembleiasAno !== null && r.assembleiasAno !== undefined) {
+        document.getElementById('hAsm').textContent = r.assembleiasAno;
+        document.getElementById('hAsmSub').textContent = `${r.assembleiasRealizadas || 0} realiz. • ${r.assembleiasAgendadas || 0} agend.`;
+      } else {
+        document.getElementById('hAsm').textContent = '—';
+        document.getElementById('hAsmSub').textContent = 'Opcional: ID_BD_ASSEMBLEIAS';
+      }
+      if (DATA.updatedAt) {
+        const dt = new Date(DATA.updatedAt);
+        document.getElementById('updPill').textContent = 'Atualizado: ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+
+    function renderFinanceiro() {
+      const itens = (DATA.financeiro && DATA.financeiro.itens) ? DATA.financeiro.itens : [];
       const mapGar = {};
       let totalGeral = 0;
-      STATE.itens.forEach(i => {
-        const g = i.garantidora || 'NÃO INFORMADA';
-        mapGar[g] = (mapGar[g] || 0) + (Number(i.media_90d) || 0);
-        totalGeral += Number(i.media_90d) || 0;
-      });
-      const gars = Object.entries(mapGar).sort((a, b) => b[1] - a[1]);
 
-      document.getElementById('chipsGar').innerHTML = gars.map(([g, v]) =>
-        `<button class="chip ${STATE.selectedGar.has(g) ? 'active' : ''}" onclick="toggleGar('${g.replace(/'/g,"\\'")}')">${g} • ${fmtBRL(v)}</button>`
+      itens.forEach(i => {
+        const g = i.garantidora || 'NÃO INFORMADA';
+        if (!mapGar[g]) mapGar[g] = { valor: 0, qtd: 0 };
+        mapGar[g].valor += Number(i.ult_total || i.media_90d) || 0;
+        mapGar[g].qtd++;
+        totalGeral += Number(i.ult_total || i.media_90d) || 0;
+      });
+
+      const gars = Object.entries(mapGar).sort((a, b) => b[1].valor - a[1].valor);
+
+      document.getElementById('chipsGar').innerHTML = gars.map(([g]) =>
+        `<button class="chip ${selectedGar.has(g) ? 'active' : ''}" onclick="toggleGar('${g.replace(/'/g,"\\'")}')">${g}</button>`
       ).join('');
 
-      document.getElementById('barGar').innerHTML = gars.map(([g, v], idx) => {
-        const pct = totalGeral > 0 ? (v / totalGeral) * 100 : 0;
+      document.getElementById('barGar').innerHTML = gars.map(([g, obj], idx) => {
+        const pct = totalGeral > 0 ? (obj.valor / totalGeral) * 100 : 0;
         return `<div class="bar-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${g}: ${pct.toFixed(1)}%" onclick="toggleGar('${g.replace(/'/g,"\\'")}')"></div>`;
       }).join('');
 
-      const q = document.getElementById('busca').value.trim().toLowerCase();
-      const filtrados = STATE.itens.filter(i => {
-        if (STATE.selectedGar.size && !STATE.selectedGar.has(i.garantidora)) return false;
+      document.getElementById('tabelaGar').innerHTML = gars.map(([g, obj], idx) => {
+        const pct = totalGeral > 0 ? (obj.valor / totalGeral) * 100 : 0;
+        return `<div class="gar-row">
+          <span><strong style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${PALETTE[idx % PALETTE.length]};margin-right:6px;"></strong>${g} <small style="color:var(--muted)">(${obj.qtd})</small></span>
+          <strong>${fmtBRL(obj.valor)} <small style="color:var(--muted)">${pct.toFixed(1)}%</small></strong>
+        </div>`;
+      }).join('');
+
+      const filtrados = selectedGar.size ? itens.filter(i => selectedGar.has(i.garantidora)) : itens;
+      const somaUlt = filtrados.reduce((s, i) => s + (Number(i.ult_total) || 0), 0);
+      const soma90 = filtrados.reduce((s, i) => s + (Number(i.media_90d) || 0), 0);
+      const somaUnid = filtrados.reduce((s, i) => s + (Number(i.qtd_unidades) || 0), 0);
+      const baseCalc = somaUlt > 0 ? somaUlt : soma90;
+
+      document.getElementById('fUltMes').textContent = fmtBRL(somaUlt);
+      document.getElementById('fMedia90').textContent = fmtBRL(soma90);
+      document.getElementById('fTicketCond').textContent = fmtBRL(filtrados.length ? baseCalc / filtrados.length : 0);
+      document.getElementById('fTicketUnid').textContent = fmtBRL(somaUnid ? baseCalc / somaUnid : 0);
+    }
+
+    function renderClientes() {
+      const q = (document.getElementById('buscaCli').value || '').trim().toLowerCase();
+      const lista = (DATA.clientes || []).filter(c => {
+        if (filtroCli === 'mandato60' && !(c.dias_mandato !== null && c.dias_mandato <= 60)) return false;
         if (!q) return true;
-        return [i.condominio, i.cod_groupcom, i.garantidora, i.cadastro?.CONSULTOR, i.cadastro?.SINDICO].join(' ').toLowerCase().includes(q);
+        return `${c.condominio} ${c.cod_groupcom} ${c.sindico} ${c.consultor} ${c.garantidora}`.toLowerCase().includes(q);
       });
 
-      const somaMedia = filtrados.reduce((s, i) => s + (Number(i.media_90d) || 0), 0);
-      const somaUnid = filtrados.reduce((s, i) => s + (Number(i.qtd_unidades) || 0), 0);
-      document.getElementById('kpiMedia').textContent = fmtBRL(somaMedia);
-      document.getElementById('kpiQtd').textContent = `${filtrados.length} / ${somaUnid}`;
+      document.getElementById('listaCli').innerHTML = lista.map((c, idx) => {
+        let badge = '<span class="badge b-ok">OK</span>';
+        if (c.dias_mandato !== null) {
+          if (c.dias_mandato < 0) badge = `<span class="badge b-err">Vencido</span>`;
+          else if (c.dias_mandato <= 60) badge = `<span class="badge b-warn">${c.dias_mandato}d</span>`;
+        }
+        return `<div class="cli-card" onclick="abrirFicha(${idx})">
+          <div class="cli-top">
+            <div class="cli-name">${c.condominio}</div>
+            ${badge}
+          </div>
+          <div class="cli-meta">
+            <strong>Síndico:</strong> ${c.sindico} • <strong>Mandato:</strong> ${c.fim_mandato}<br>
+            <strong>Consultor:</strong> ${c.consultor} • <strong>Garant.:</strong> ${c.garantidora}
+          </div>
+        </div>`;
+      }).join('');
+      window.__CLI_FILTRADOS__ = lista;
+    }
 
-      document.getElementById('lista').innerHTML = filtrados.map(i => `
-        <div class="item">
-          <div class="item-top">
-            <div>
-              <div class="item-name" onclick="abrirFicha('${i.chave}')">${i.condominio}</div>
-              <div style="font-size:11px;color:var(--muted);">Cód. ${i.cod_groupcom || '—'} • ${i.garantidora} • ${i.cadastro?.CONSULTOR || '—'}</div>
-            </div>
-            <div class="item-val">${fmtBRL(i.media_90d)}</div>
+    function abrirFicha(idx) {
+      const c = (window.__CLI_FILTRADOS__ || [])[idx];
+      if (!c) return;
+      document.getElementById('mTitulo').textContent = c.condominio;
+      const campos = [
+        ['Código', c.cod_groupcom || '—'],
+        ['Consultor', c.consultor],
+        ['Síndico', c.sindico],
+        ['Tipo de Síndico', c.tipo_sindico],
+        ['Início Mandato', c.inicio_mandato],
+        ['Fim Mandato', c.fim_mandato],
+        ['Garantidora', c.garantidora],
+        ['Unidades', c.qtd_unidades || '—'],
+        ['CNPJ', c.cnpj],
+        ['Cidade', c.cidade]
+      ];
+      document.getElementById('mBody').innerHTML = campos.map(([k, v]) =>
+        `<div class="row-kv"><span>${k}</span><span>${v}</span></div>`
+      ).join('');
+      document.getElementById('modalCli').classList.add('open');
+    }
+    function fecharModal() { document.getElementById('modalCli').classList.remove('open'); }
+
+    function renderProducao() {
+      const rt = (DATA.producao && DATA.producao.rateio) ? DATA.producao.rateio : { conectado: false, gestores: [] };
+      document.getElementById('rGlobalPct').textContent = `${rt.pctGlobal || 0}%`;
+      document.getElementById('rGlobalBar').style.width = `${rt.pctGlobal || 0}%`;
+      document.getElementById('rGlobalSub').textContent = rt.conectado
+        ? `${rt.concluidos || 0} de ${rt.total || 0} condomínios fechados`
+        : 'Opcional: informe ID_RATEIO no Code_CO_PWA.gs';
+
+      document.getElementById('listaGestores').innerHTML = (rt.gestores || []).length
+        ? rt.gestores.map(g => `
+          <div class="gestor-row">
+            <div class="gestor-head"><span>${g.nome}</span><span>${g.pct}% (${g.concluidos}/${g.total})</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${g.pct}%;"></div></div>
           </div>
-          <div class="item-meta">
-            <label>Unid.: <input class="unid-in" type="number" min="1" value="${i.qtd_unidades || ''}" onchange="alterarUnidades('${i.chave}', this.value)" /></label>
-            <span>01.01: ${fmtBRL(i.media_0101)}</span>
-            <button class="btn btn-light" style="color:var(--navy);background:#e2e8f0;padding:4px 8px;" onclick="abrirFicha('${i.chave}')">Ficha</button>
-          </div>
-        </div>
-      `).join('');
+        `).join('')
+        : '<div style="font-size:12px;color:var(--muted);">Nenhum gestor carregado ainda.</div>';
+
+      const rec = (DATA.producao && DATA.producao.recepcao) ? DATA.producao.recepcao : {};
+      document.getElementById('pRec7d').textContent = rec.ultimos7d || 0;
+      document.getElementById('pRecHoje').textContent = `${rec.hoje || 0} / ${rec.totalLogs || 0}`;
+    }
+
+    function renderAll() {
+      updateNet();
+      renderHome();
+      renderFinanceiro();
+      renderClientes();
+      renderProducao();
     }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-    window.addEventListener('online', sincronizarAgora);
-    window.addEventListener('offline', updatePills);
+    window.addEventListener('online', fetchRemote);
+    window.addEventListener('offline', updateNet);
 
     loadCache();
-    render();
+    renderAll();
     fetchRemote();
   </script>
 </body>

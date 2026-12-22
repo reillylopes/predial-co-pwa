@@ -28,114 +28,75 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    /* Trava a altura da tela para topo e rodapé ficarem SEMPRE fixos */
     html, body {
-      height: 100%;
-      height: 100dvh;
-      width: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
+      height: 100%; height: 100dvh; width: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
     }
 
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      height: 100dvh;
-      width: 100%;
-      overflow: hidden;
-    }
+    .app-shell { display: flex; flex-direction: column; height: 100%; height: 100dvh; width: 100%; overflow: hidden; }
 
-    /* TOPO FIXO COM RESPIRO MAIOR PARA O RELÓGIO / DYNAMIC ISLAND */
     header {
       flex: 0 0 auto;
       background: linear-gradient(135deg, var(--navy), var(--navy-mid));
-      color: #fff;
-      border-bottom: 3px solid var(--gold);
-      padding-top: calc(18px + env(safe-area-inset-top));
-      padding-left: 16px;
-      padding-right: 16px;
-      padding-bottom: 12px;
+      color: #fff; border-bottom: 3.5px solid var(--gold);
+      padding-top: calc(28px + env(safe-area-inset-top));
+      padding-left: 16px; padding-right: 16px; padding-bottom: 14px;
       z-index: 30;
     }
-    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); }
-    h1 { font-size: 16.5px; font-weight: 800; line-height: 1.15; }
-    .sub-brand { font-size: 10.5px; color: #cbd5e1; font-weight: 500; }
+    .header-grid { display: flex; justify-content: space-between; align-items: stretch; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo-wrap { width: 52px; height: 54px; display: flex; align-items: flex-end; justify-content: center; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+    h1 { font-size: 19px; font-weight: 800; line-height: 1.15; letter-spacing: -0.2px; white-space: nowrap; }
+    .sub-brand { font-size: 12px; color: #cbd5e1; font-weight: 500; margin-top: 2px; white-space: nowrap; }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 7px; flex-shrink: 0; }
     .btn-sync {
       background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 8px; padding: 7px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      border-radius: 9px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn-sync:active { background: rgba(255,255,255,0.28); }
-    .status-row { display: flex; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap; font-size: 10.5px; }
-    .pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.16); color: #fff; }
+    .status-col { display: flex; align-items: center; gap: 5px; font-size: 10px; }
+    .pill { padding: 3px 8px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.16); color: #fff; white-space: nowrap; }
     .pill.offline { background: #fee2e2; color: #991b1b; }
     .pill.online { background: #dcfce7; color: #166534; }
-    .pill.err { background: #fef3c7; color: #92400e; }
 
-    /* ÁREA DO MEIO (ÚNICA PARTE QUE ROLA) */
-    .content-scroll {
-      flex: 1 1 auto;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 14px 14px 20px;
-    }
-    .wrap { max-width: 680px; margin: 0 auto; }
+    .content-scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px; display: flex; flex-direction: column; }
+    .wrap { max-width: 680px; width: 100%; margin: 0 auto; flex: 1 1 auto; display: flex; flex-direction: column; }
     .view { display: none; }
     .view.active { display: block; }
 
+    /* HOME EM TELA CHEIA */
+    #view-home.active { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 100%; }
+    .home-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: 1.05fr 1fr 1fr 1fr; gap: 12px; flex: 1 1 auto; min-height: 0; }
+    .hkpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 14px; box-shadow: 0 3px 10px rgba(15,23,42,0.04);
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+    .hkpi.full { grid-column: span 2; border-left: 5px solid var(--gold); }
+    .hkpi.alert { border-left: 5px solid var(--amber); cursor: pointer; }
+    .hkpi-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; }
+    .hkpi-val { font-size: 30px; font-weight: 800; color: var(--navy); margin-top: 8px; line-height: 1.05; }
+    .hkpi.full .hkpi-val { font-size: 32px; }
+    .hkpi-sub { font-size: 11px; color: var(--muted); margin-top: 5px; font-weight: 600; }
+
     .err-banner {
-      display: none;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 11.5px;
-      margin-bottom: 12px;
-      line-height: 1.35;
+      display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      border-radius: 10px; padding: 10px 12px; font-size: 11.5px; margin-bottom: 12px; line-height: 1.35;
     }
     .err-banner.show { display: block; }
 
     .sec-title {
-      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
-      color: var(--navy); margin: 4px 2px 10px; display: flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--navy); margin: 0 2px 10px; display: flex; align-items: center; gap: 8px;
     }
-    .sec-title::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--gold); }
+    .sec-title::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--gold); }
 
-    /* KPIs */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    .kpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
-      padding: 13px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
-    }
-    .kpi.full { grid-column: span 2; border-left: 4px solid var(--gold); }
-    .kpi.alert { border-left: 4px solid var(--amber); cursor: pointer; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
     .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
     .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; line-height: 1.1; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
 
-    /* Botões rápidos na Home */
-    .nav-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
-    .nav-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
-      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
-    }
-    .nav-card:active { transform: scale(0.98); }
-    .nc-left { display: flex; align-items: center; gap: 12px; }
-    .nc-ico {
-      width: 42px; height: 42px; border-radius: 11px; background: #ebf1f8;
-      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
-    }
-    .nc-title { font-size: 14.5px; font-weight: 800; color: var(--navy); }
-    .nc-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .nc-arrow { font-size: 18px; color: var(--muted); font-weight: 700; }
-
-    /* Cards genéricos */
     .box { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px; margin-bottom: 12px; }
     .box-title { font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 9px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -147,7 +108,6 @@
     .gar-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
     .gar-row:last-child { border-bottom: none; }
 
-    /* Clientes */
     .search { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; margin-bottom: 10px; background: #fff; }
     .list { display: flex; flex-direction: column; gap: 8px; }
     .cli-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; cursor: pointer; }
@@ -159,64 +119,90 @@
     .b-err { background: #fee2e2; color: #991b1b; }
     .cli-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
 
-    /* Produção */
-    .prog-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0; }
-    .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #dc2626 0%, #f59e0b 50%, #16a34a 100%); transition: width 0.3s ease; }
-    .gestor-row { padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
-    .gestor-row:last-child { border-bottom: none; }
-    .gestor-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--navy); }
+    /* PRODUÇÃO: RATEIO NO ESTILO DO PAINEL ANEXO (ADAPTADO PARA CELULAR) */
+    .rateio-total-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 15px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .rateio-total-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .rateio-total-title { font-size: 15px; font-weight: 800; color: var(--navy); letter-spacing: 0.3px; }
+    .rateio-total-pct { font-size: 20px; font-weight: 800; color: var(--red); }
+    .rateio-track { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 7px; }
+    .rateio-track.sm { height: 9px; margin-bottom: 8px; }
+    .rateio-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #b91c1c 0%, #f59e0b 55%, #16a34a 100%); transition: width 0.3s ease; }
+    .rateio-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    /* MENU INFERIOR SEMPRE TRAVADO EMBAIXO */
+    .rateio-grid-title { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin: 4px 2px 8px; }
+    .consultores-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 16px; }
+    .cons-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+    }
+    .cons-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 7px; }
+    .cons-name { font-size: 12.5px; font-weight: 800; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cons-pct { font-size: 14.5px; font-weight: 800; }
+    .cons-foot { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); font-weight: 600; }
+    .st-pill { padding: 2px 6px; border-radius: 5px; font-size: 9.5px; font-weight: 800; white-space: nowrap; }
+    .st-ok { background: #dcfce7; color: #166534; }
+    .st-err { background: #fee2e2; color: #b91c1c; }
+
+    .demanda-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; }
+    .demanda-row:last-child { border-bottom: none; }
+    .demanda-row span { color: var(--text); font-weight: 600; }
+    .demanda-row strong { color: var(--navy); font-weight: 800; }
+
     .bottom-nav {
-      flex: 0 0 auto;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding-top: 8px;
-      padding-left: 4px;
-      padding-right: 4px;
-      padding-bottom: calc(10px + env(safe-area-inset-bottom));
-      z-index: 40;
+      flex: 0 0 auto; background: #ffffff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding-top: 9px; padding-left: 4px; padding-right: 4px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
     }
     .nav-btn {
       background: none; border: none; color: var(--muted); cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 700; padding: 4px 2px;
+      font-size: 10.5px; font-weight: 700; padding: 4px 2px;
     }
-    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn .ico { font-size: 20px; line-height: 1; }
     .nav-btn.active { color: var(--navy); }
 
-    /* Modal Ficha */
     .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
     .modal.open { display: flex; }
     .modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; padding: 16px; }
     .row-kv { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; gap: 10px; }
-    .row-kv span:first-child { color: var(--muted); font-weight: 700; }
+    .row-kv span:first-child { color: var(--muted); font-weight: 700; flex-shrink: 0; }
     .row-kv span:last-child { font-weight: 700; text-align: right; color: var(--navy); }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- TOPO FIXO -->
     <header>
-      <div class="top-row">
+      <div class="header-grid">
         <div class="brand">
-          <img src="./icon-192.png" alt="Predial APP" />
-          <div>
-            <h1>Predial APP</h1>
-            <div class="sub-brand">Painel Executivo • Somente Consulta</div>
+          <div class="logo-wrap">
+            <svg width="50" height="54" viewBox="0 0 60 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 58V18L32 10V36H18V58H12Z" stroke="#FFFFFF" stroke-width="3.5"/>
+              <path d="M22 6V14M32 6H18V16" stroke="#FFFFFF" stroke-width="3"/>
+              <path d="M26 58V24L44 30V58H26Z" stroke="#CBD5E1" stroke-width="3"/>
+              <line x1="2" y1="58" x2="40" y2="58" stroke="#FFFFFF" stroke-width="3.5"/>
+              <line x1="40" y1="58" x2="58" y2="58" stroke="#38BDF8" stroke-width="3.5"/>
+              <line x1="2" y1="62" x2="58" y2="62" stroke="#D4AF37" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Painel Executivo</h1>
+            <div class="sub-brand">Predial Condomínios</div>
           </div>
         </div>
-        <button id="btnSync" class="btn-sync" onclick="fetchRemote(true)">↻ Atualizar</button>
-      </div>
-      <div class="status-row">
-        <span id="netPill" class="pill online">Online</span>
-        <span id="updPill" class="pill">Atualizado: —</span>
+        <div class="header-right">
+          <button id="btnSync" class="btn-sync" onclick="fetchRemote(true)">↻ Atualizar</button>
+          <div class="status-col">
+            <span id="netPill" class="pill online">Online</span>
+            <span id="updPill" class="pill">—</span>
+          </div>
+        </div>
       </div>
     </header>
 
-    <!-- MIOLO ROLÁVEL -->
     <main id="contentScroll" class="content-scroll">
       <div class="wrap">
         <div id="errBanner" class="err-banner"></div>
@@ -224,67 +210,35 @@
         <!-- 1. HOME -->
         <section id="view-home" class="view active">
           <div class="sec-title">Resumo da Carteira</div>
-          <div class="kpi-grid">
-            <div class="kpi full">
-              <div class="kpi-lbl">Faturado no Último Mês (<span id="hUltComp">—</span>)</div>
-              <div class="kpi-val" id="hFaturado">R$ 0,00</div>
+          <div class="home-kpi-grid">
+            <div class="hkpi full" onclick="switchView('fin')">
+              <div class="hkpi-lbl">Último Faturamento — <span id="hUltComp">—</span></div>
+              <div class="hkpi-val" id="hFaturado">R$ 0,00</div>
             </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Condomínios Ativos</div>
-              <div class="kpi-val" id="hConds">0</div>
+            <div class="hkpi" onclick="switchView('cli'); setFiltroCli('todos');">
+              <div class="hkpi-lbl">Condomínios Ativos</div>
+              <div class="hkpi-val" id="hConds">0</div>
             </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Total de Unidades</div>
-              <div class="kpi-val" id="hUnids">0</div>
+            <div class="hkpi" onclick="switchView('cli'); setFiltroCli('todos');">
+              <div class="hkpi-lbl">Unidades Geridas</div>
+              <div class="hkpi-val" id="hUnids">0</div>
             </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Entradas / Saídas</div>
-              <div class="kpi-val" id="hMov">+0 / -0</div>
-              <div class="kpi-sub">No ano de <span id="hAnoMov">2026</span></div>
+            <div class="hkpi">
+              <div class="hkpi-lbl">Novos Clientes no Ano</div>
+              <div class="hkpi-val" id="hEntradas">0</div>
             </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Assembleias no Ano</div>
-              <div class="kpi-val" id="hAsm">—</div>
-              <div class="kpi-sub" id="hAsmSub">Opcional: ID_BD_ASSEMBLEIAS</div>
+            <div class="hkpi">
+              <div class="hkpi-lbl">Saída de Clientes no Ano</div>
+              <div class="hkpi-val" id="hSaidas">0</div>
             </div>
-            <div class="kpi full alert" onclick="switchView('cli'); setFiltroCli('mandato60');">
-              <div class="kpi-lbl">Mandatos Vencendo em até 60 Dias</div>
-              <div class="kpi-val" id="hMandatos">0</div>
-              <div class="kpi-sub">Toque para listar os condomínios em alerta →</div>
+            <div class="hkpi">
+              <div class="hkpi-lbl">Assembleias Realizadas no Ano</div>
+              <div class="hkpi-val" id="hAsm">0</div>
+              <div class="hkpi-sub" id="hAsmSub"></div>
             </div>
-          </div>
-
-          <div class="sec-title">Acessar Painéis</div>
-          <div class="nav-cards">
-            <div class="nav-card" onclick="switchView('fin')">
-              <div class="nc-left">
-                <div class="nc-ico">💰</div>
-                <div>
-                  <div class="nc-title">Financeiro</div>
-                  <div class="nc-desc">Garantidoras, ticket médio e faturamento</div>
-                </div>
-              </div>
-              <span class="nc-arrow">›</span>
-            </div>
-            <div class="nav-card" onclick="switchView('cli')">
-              <div class="nc-left">
-                <div class="nc-ico">🏢</div>
-                <div>
-                  <div class="nc-title">Clientes</div>
-                  <div class="nc-desc">Condomínios, síndicos, consultores e mandatos</div>
-                </div>
-              </div>
-              <span class="nc-arrow">›</span>
-            </div>
-            <div class="nav-card" onclick="switchView('prod')">
-              <div class="nc-left">
-                <div class="nc-ico">📈</div>
-                <div>
-                  <div class="nc-title">Produção</div>
-                  <div class="nc-desc">Barras de rateio por gestor e recepção</div>
-                </div>
-              </div>
-              <span class="nc-arrow">›</span>
+            <div class="hkpi alert" onclick="switchView('cli'); setFiltroCli('mandato60');">
+              <div class="hkpi-lbl">Mandatos Vencendo em até 60d</div>
+              <div class="hkpi-val" id="hMandatos">0</div>
             </div>
           </div>
         </section>
@@ -310,7 +264,6 @@
               <div class="kpi-val" id="fTicketUnid">R$ 0,00</div>
             </div>
           </div>
-
           <div class="box">
             <div class="box-title">Filtro por Garantidora</div>
             <div id="chipsGar" class="chips"></div>
@@ -332,50 +285,47 @@
 
         <!-- 4. PRODUÇÃO -->
         <section id="view-prod" class="view">
-          <div class="sec-title">Progresso do Rateio (Empresa)</div>
-          <div class="box" id="boxRateioGlobal">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;">
-              <strong style="color:var(--navy);font-size:15px;">Total da Empresa</strong>
-              <strong id="rGlobalPct" style="color:var(--navy);font-size:18px;">0%</strong>
+          <div class="sec-title">Progresso do Rateio</div>
+          <div class="rateio-total-card">
+            <div class="rateio-total-head">
+              <span class="rateio-total-title">TOTAL</span>
+              <span id="rGlobalPct" class="rateio-total-pct">0%</span>
             </div>
-            <div class="prog-track"><div id="rGlobalBar" class="prog-fill" style="width:0%;"></div></div>
-            <div id="rGlobalSub" style="font-size:11.5px;color:var(--muted);font-weight:600;">Conecte o ID_RATEIO no Code_CO_PWA.gs</div>
+            <div class="rateio-track"><div id="rGlobalBar" class="rateio-fill" style="width:0%;"></div></div>
+            <div id="rGlobalSub" class="rateio-sub">0 de 0 condomínios finalizados</div>
           </div>
 
-          <div class="box">
-            <div class="box-title">Por Gestor / Consultor</div>
-            <div id="listaGestores"></div>
-          </div>
+          <div class="rateio-grid-title">Finalização por Consultor</div>
+          <div id="listaGestores" class="consultores-grid"></div>
 
-          <div class="sec-title">Indicador de Recepção</div>
+          <div class="sec-title">Indicadores de Atendimento (Recepção)</div>
           <div class="kpi-grid">
             <div class="kpi">
-              <div class="kpi-lbl">Atendimentos (7 dias)</div>
-              <div class="kpi-val" id="pRec7d">0</div>
+              <div class="kpi-lbl">Atendimentos (Hoje)</div>
+              <div class="kpi-val" id="pRecHoje">0</div>
             </div>
             <div class="kpi">
-              <div class="kpi-lbl">Hoje / Total Log</div>
-              <div class="kpi-val" id="pRecHoje">0 / 0</div>
+              <div class="kpi-lbl">Atendimentos no Mês</div>
+              <div class="kpi-val" id="pRecMes">0</div>
             </div>
+          </div>
+          <div class="box">
+            <div class="box-title">Principais Demandas</div>
+            <div class="demanda-row"><span>Acesso ao App</span><strong>0</strong></div>
+            <div class="demanda-row"><span>Atualização Cadastral</span><strong>0</strong></div>
+            <div class="demanda-row"><span>2ª Via de Boleto</span><strong>0</strong></div>
+            <div class="demanda-row"><span>Reserva de Área Comum</span><strong>0</strong></div>
+            <div class="demanda-row"><span>Outros</span><strong>0</strong></div>
           </div>
         </section>
       </div>
     </main>
 
-    <!-- RODAPÉ SEMPRE FIXO -->
     <nav class="bottom-nav">
-      <button id="nav-home" class="nav-btn active" onclick="switchView('home')">
-        <span class="ico">🏠</span><span>Home</span>
-      </button>
-      <button id="nav-fin" class="nav-btn" onclick="switchView('fin')">
-        <span class="ico">💰</span><span>Financeiro</span>
-      </button>
-      <button id="nav-cli" class="nav-btn" onclick="switchView('cli')">
-        <span class="ico">🏢</span><span>Clientes</span>
-      </button>
-      <button id="nav-prod" class="nav-btn" onclick="switchView('prod')">
-        <span class="ico">📈</span><span>Produção</span>
-      </button>
+      <button id="nav-home" class="nav-btn active" onclick="switchView('home')"><span class="ico">🏠</span><span>Home</span></button>
+      <button id="nav-fin" class="nav-btn" onclick="switchView('fin')"><span class="ico">💰</span><span>Financeiro</span></button>
+      <button id="nav-cli" class="nav-btn" onclick="switchView('cli')"><span class="ico">🏢</span><span>Clientes</span></button>
+      <button id="nav-prod" class="nav-btn" onclick="switchView('prod')"><span class="ico">📈</span><span>Produção</span></button>
     </nav>
   </div>
 
@@ -392,14 +342,48 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbywIKMkQtKZcaZ9LL14aJPd8MuPI-DB8NtkF56O_qSQwxk9SAdRyrfG6tOwg5H9F9y_YA/exec';
-    const KEY_CACHE = 'predial_app_executivo_cache_v2';
+    const KEY_CACHE = 'predial_app_executivo_cache_v4';
     const PALETTE = ['#0f2342','#2563eb','#c59b27','#16a34a','#7c3aed','#db2777','#ea580c','#0891b2','#4f46e5','#65a30d'];
+    const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
 
     let DATA = { resumoHome: {}, financeiro: { itens: [] }, clientes: [], producao: { rateio: { gestores: [] }, recepcao: {} } };
     let selectedGar = new Set();
     let filtroCli = 'todos';
 
     const fmtBRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function fmtDataBR(raw) {
+      if (!raw || raw === '—') return '—';
+      const s = String(raw).trim();
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+        const [y, m, d] = s.slice(0, 10).split('-');
+        return `${d}/${m}/${y}`;
+      }
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+      }
+      return s;
+    }
+
+    function fmtComp(raw) {
+      if (!raw) return '—';
+      const s = String(raw).trim();
+      if (/^\d{4}-\d{2}/.test(s)) {
+        const [y, m] = s.split('-');
+        return (MESES[parseInt(m, 10) - 1] || m) + '/' + y;
+      }
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return MESES[d.getMonth()] + '/' + d.getFullYear();
+      return s;
+    }
+
+    function pctColor(pct) {
+      if (pct >= 80) return '#16a34a';
+      if (pct >= 40) return '#d97706';
+      return '#b91c1c';
+    }
 
     function switchView(v) {
       ['home', 'fin', 'cli', 'prod'].forEach(id => {
@@ -411,27 +395,19 @@
 
     function showErr(msg) {
       const el = document.getElementById('errBanner');
-      if (!msg) {
-        el.classList.remove('show');
-        el.textContent = '';
-        return;
-      }
-      el.textContent = msg;
-      el.classList.add('show');
+      if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+      el.textContent = msg; el.classList.add('show');
     }
 
     function updateNet() {
       const online = navigator.onLine;
       const el = document.getElementById('netPill');
-      el.textContent = online ? 'Online' : 'Offline (Cache)';
+      el.textContent = online ? 'Online' : 'Offline';
       el.className = 'pill ' + (online ? 'online' : 'offline');
     }
 
     function loadCache() {
-      try {
-        const raw = localStorage.getItem(KEY_CACHE);
-        if (raw) DATA = JSON.parse(raw);
-      } catch (e) {}
+      try { const raw = localStorage.getItem(KEY_CACHE); if (raw) DATA = JSON.parse(raw); } catch (e) {}
     }
 
     async function fetchRemote(isManual) {
@@ -443,16 +419,12 @@
       const btn = document.getElementById('btnSync');
       btn.textContent = 'Sincronizando...';
       try {
-        const url = API_URL + '?t=' + Date.now();
-        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        const res = await fetch(API_URL + '?t=' + Date.now(), { method: 'GET', cache: 'no-store' });
         const text = await res.text();
         let json;
-        try {
-          json = JSON.parse(text);
-        } catch (parseErr) {
-          showErr('A API não retornou JSON. Verifique no Apps Script: Implantar > Gerenciar implantações > Nova versão e "Quem pode acessar: Qualquer pessoa".');
-          btn.textContent = '↻ Atualizar';
-          return;
+        try { json = JSON.parse(text); } catch (parseErr) {
+          showErr('A API não retornou JSON. Verifique a implantação no Apps Script.');
+          btn.textContent = '↻ Atualizar'; return;
         }
         if (json && json.ok) {
           DATA = json;
@@ -482,24 +454,23 @@
 
     function renderHome() {
       const r = DATA.resumoHome || {};
-      document.getElementById('hUltComp').textContent = r.ultCompetencia || '—';
+      document.getElementById('hUltComp').textContent = fmtComp(r.ultCompetencia);
       document.getElementById('hFaturado').textContent = fmtBRL(r.faturadoUltMes);
       document.getElementById('hConds').textContent = r.qtdCondominios || 0;
       document.getElementById('hUnids').textContent = (r.totalUnidades || 0).toLocaleString('pt-BR');
-      document.getElementById('hMov').textContent = `+${r.entradasAno || 0} / -${r.saidasAno || 0}`;
-      document.getElementById('hAnoMov').textContent = r.ano || 2026;
+      document.getElementById('hEntradas').textContent = r.entradasAno || 0;
+      document.getElementById('hSaidas').textContent = r.saidasAno || 0;
       document.getElementById('hMandatos').textContent = r.mandatos60d || 0;
-
-      if (r.assembleiasAno !== null && r.assembleiasAno !== undefined) {
-        document.getElementById('hAsm').textContent = r.assembleiasAno;
-        document.getElementById('hAsmSub').textContent = `${r.assembleiasRealizadas || 0} realiz. • ${r.assembleiasAgendadas || 0} agend.`;
+      if (r.assembleiasRealizadas !== undefined && r.assembleiasRealizadas !== null) {
+        document.getElementById('hAsm').textContent = r.assembleiasRealizadas;
+        document.getElementById('hAsmSub').textContent = r.assembleiasAgendadas ? `${r.assembleiasAgendadas} agend.` : '';
       } else {
         document.getElementById('hAsm').textContent = '—';
-        document.getElementById('hAsmSub').textContent = 'Opcional: ID_BD_ASSEMBLEIAS';
+        document.getElementById('hAsmSub').textContent = '';
       }
       if (DATA.updatedAt) {
         const dt = new Date(DATA.updatedAt);
-        document.getElementById('updPill').textContent = 'Atualizado: ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('updPill').textContent = dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       }
     }
 
@@ -507,7 +478,6 @@
       const itens = (DATA.financeiro && DATA.financeiro.itens) ? DATA.financeiro.itens : [];
       const mapGar = {};
       let totalGeral = 0;
-
       itens.forEach(i => {
         const g = i.garantidora || 'NÃO INFORMADA';
         if (!mapGar[g]) mapGar[g] = { valor: 0, qtd: 0 };
@@ -515,18 +485,14 @@
         mapGar[g].qtd++;
         totalGeral += Number(i.ult_total || i.media_90d) || 0;
       });
-
       const gars = Object.entries(mapGar).sort((a, b) => b[1].valor - a[1].valor);
-
       document.getElementById('chipsGar').innerHTML = gars.map(([g]) =>
         `<button class="chip ${selectedGar.has(g) ? 'active' : ''}" onclick="toggleGar('${g.replace(/'/g,"\\'")}')">${g}</button>`
       ).join('');
-
       document.getElementById('barGar').innerHTML = gars.map(([g, obj], idx) => {
         const pct = totalGeral > 0 ? (obj.valor / totalGeral) * 100 : 0;
         return `<div class="bar-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${g}: ${pct.toFixed(1)}%" onclick="toggleGar('${g.replace(/'/g,"\\'")}')"></div>`;
       }).join('');
-
       document.getElementById('tabelaGar').innerHTML = gars.map(([g, obj], idx) => {
         const pct = totalGeral > 0 ? (obj.valor / totalGeral) * 100 : 0;
         return `<div class="gar-row">
@@ -534,13 +500,11 @@
           <strong>${fmtBRL(obj.valor)} <small style="color:var(--muted)">${pct.toFixed(1)}%</small></strong>
         </div>`;
       }).join('');
-
       const filtrados = selectedGar.size ? itens.filter(i => selectedGar.has(i.garantidora)) : itens;
       const somaUlt = filtrados.reduce((s, i) => s + (Number(i.ult_total) || 0), 0);
       const soma90 = filtrados.reduce((s, i) => s + (Number(i.media_90d) || 0), 0);
       const somaUnid = filtrados.reduce((s, i) => s + (Number(i.qtd_unidades) || 0), 0);
       const baseCalc = somaUlt > 0 ? somaUlt : soma90;
-
       document.getElementById('fUltMes').textContent = fmtBRL(somaUlt);
       document.getElementById('fMedia90').textContent = fmtBRL(soma90);
       document.getElementById('fTicketCond').textContent = fmtBRL(filtrados.length ? baseCalc / filtrados.length : 0);
@@ -554,7 +518,6 @@
         if (!q) return true;
         return `${c.condominio} ${c.cod_groupcom} ${c.sindico} ${c.consultor} ${c.garantidora}`.toLowerCase().includes(q);
       });
-
       document.getElementById('listaCli').innerHTML = lista.map((c, idx) => {
         let badge = '<span class="badge b-ok">OK</span>';
         if (c.dias_mandato !== null) {
@@ -567,7 +530,7 @@
             ${badge}
           </div>
           <div class="cli-meta">
-            <strong>Síndico:</strong> ${c.sindico} • <strong>Mandato:</strong> ${c.fim_mandato}<br>
+            <strong>Síndico:</strong> ${c.sindico} • <strong>Mandato:</strong> ${fmtDataBR(c.fim_mandato)}<br>
             <strong>Consultor:</strong> ${c.consultor} • <strong>Garant.:</strong> ${c.garantidora}
           </div>
         </div>`;
@@ -581,15 +544,16 @@
       document.getElementById('mTitulo').textContent = c.condominio;
       const campos = [
         ['Código', c.cod_groupcom || '—'],
+        ['Endereço', c.endereco || '—'],
+        ['Cidade', c.cidade || '—'],
         ['Consultor', c.consultor],
         ['Síndico', c.sindico],
         ['Tipo de Síndico', c.tipo_sindico],
-        ['Início Mandato', c.inicio_mandato],
-        ['Fim Mandato', c.fim_mandato],
+        ['Início Mandato', fmtDataBR(c.inicio_mandato)],
+        ['Fim Mandato', fmtDataBR(c.fim_mandato)],
         ['Garantidora', c.garantidora],
         ['Unidades', c.qtd_unidades || '—'],
-        ['CNPJ', c.cnpj],
-        ['Cidade', c.cidade]
+        ['CNPJ', c.cnpj]
       ];
       document.getElementById('mBody').innerHTML = campos.map(([k, v]) =>
         `<div class="row-kv"><span>${k}</span><span>${v}</span></div>`
@@ -599,25 +563,39 @@
     function fecharModal() { document.getElementById('modalCli').classList.remove('open'); }
 
     function renderProducao() {
-      const rt = (DATA.producao && DATA.producao.rateio) ? DATA.producao.rateio : { conectado: false, gestores: [] };
-      document.getElementById('rGlobalPct').textContent = `${rt.pctGlobal || 0}%`;
-      document.getElementById('rGlobalBar').style.width = `${rt.pctGlobal || 0}%`;
-      document.getElementById('rGlobalSub').textContent = rt.conectado
-        ? `${rt.concluidos || 0} de ${rt.total || 0} condomínios fechados`
-        : 'Opcional: informe ID_RATEIO no Code_CO_PWA.gs';
+      const rt = (DATA.producao && DATA.producao.rateio) ? DATA.producao.rateio : { gestores: [] };
+      const pctGlobal = rt.pctGlobal || 0;
+      const pctEl = document.getElementById('rGlobalPct');
+      pctEl.textContent = `${pctGlobal}%`;
+      pctEl.style.color = pctColor(pctGlobal);
+      document.getElementById('rGlobalBar').style.width = `${pctGlobal > 0 ? Math.max(pctGlobal, 3) : 0}%`;
+      const compTxt = rt.competencia && rt.competencia !== '—' ? ` na competência ${rt.competencia}` : '';
+      document.getElementById('rGlobalSub').textContent = `${rt.concluidos || 0} de ${rt.total || 0} condomínios finalizados${compTxt}`;
 
       document.getElementById('listaGestores').innerHTML = (rt.gestores || []).length
-        ? rt.gestores.map(g => `
-          <div class="gestor-row">
-            <div class="gestor-head"><span>${g.nome}</span><span>${g.pct}% (${g.concluidos}/${g.total})</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:${g.pct}%;"></div></div>
-          </div>
-        `).join('')
-        : '<div style="font-size:12px;color:var(--muted);">Nenhum gestor carregado ainda.</div>';
+        ? rt.gestores.map(g => {
+          const atrasos = Number(g.atrasos) || 0;
+          const pill = atrasos > 0
+            ? `<span class="st-pill st-err">⚠ ${atrasos} atraso(s)</span>`
+            : `<span class="st-pill st-ok">No prazo</span>`;
+          const w = g.pct > 0 ? Math.max(g.pct, 4) : 0;
+          return `<div class="cons-card">
+            <div class="cons-head">
+              <span class="cons-name">${g.nome}</span>
+              <span class="cons-pct" style="color:${pctColor(g.pct)}">${g.pct}%</span>
+            </div>
+            <div class="rateio-track sm"><div class="rateio-fill" style="width:${w}%;"></div></div>
+            <div class="cons-foot">
+              <span>${g.concluidos} / ${g.total}</span>
+              ${pill}
+            </div>
+          </div>`;
+        }).join('')
+        : '<div style="grid-column:span 2;font-size:12px;color:var(--muted);">Nenhum consultor carregado.</div>';
 
       const rec = (DATA.producao && DATA.producao.recepcao) ? DATA.producao.recepcao : {};
-      document.getElementById('pRec7d').textContent = rec.ultimos7d || 0;
-      document.getElementById('pRecHoje').textContent = `${rec.hoje || 0} / ${rec.totalLogs || 0}`;
+      document.getElementById('pRecHoje').textContent = rec.hoje || 0;
+      document.getElementById('pRecMes').textContent = rec.mes || 0;
     }
 
     function renderAll() {

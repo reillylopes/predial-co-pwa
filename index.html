@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f2342" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -25,37 +25,80 @@
       --text: #0f172a;
       --muted: #64748b;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+
+    /* Trava a altura da tela para topo e rodapé ficarem SEMPRE fixos */
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
     }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* TOPO FIXO COM RESPIRO MAIOR PARA O RELÓGIO / DYNAMIC ISLAND */
     header {
-      position: sticky; top: 0; z-index: 30;
+      flex: 0 0 auto;
       background: linear-gradient(135deg, var(--navy), var(--navy-mid));
-      color: #fff; border-bottom: 3px solid var(--gold);
-      padding: 13px 16px;
+      color: #fff;
+      border-bottom: 3px solid var(--gold);
+      padding-top: calc(18px + env(safe-area-inset-top));
+      padding-left: 16px;
+      padding-right: 16px;
+      padding-bottom: 12px;
+      z-index: 30;
     }
     .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); }
-    h1 { font-size: 16.5px; font-weight: 800; line-height: 1.1; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); }
+    h1 { font-size: 16.5px; font-weight: 800; line-height: 1.15; }
     .sub-brand { font-size: 10.5px; color: #cbd5e1; font-weight: 500; }
     .btn-sync {
-      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 8px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 8px; padding: 7px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
-    .status-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; font-size: 10.5px; }
+    .btn-sync:active { background: rgba(255,255,255,0.28); }
+    .status-row { display: flex; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap; font-size: 10.5px; }
     .pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.16); color: #fff; }
     .pill.offline { background: #fee2e2; color: #991b1b; }
     .pill.online { background: #dcfce7; color: #166534; }
+    .pill.err { background: #fef3c7; color: #92400e; }
 
-    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+    /* ÁREA DO MEIO (ÚNICA PARTE QUE ROLA) */
+    .content-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 14px 20px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
     .view { display: none; }
     .view.active { display: block; }
+
+    .err-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+    .err-banner.show { display: block; }
 
     .sec-title {
       font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
@@ -70,7 +113,7 @@
       padding: 13px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
     }
     .kpi.full { grid-column: span 2; border-left: 4px solid var(--gold); }
-    .kpi.alert { border-left: 4px solid var(--amber); }
+    .kpi.alert { border-left: 4px solid var(--amber); cursor: pointer; }
     .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
     .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; line-height: 1.1; }
     .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
@@ -116,20 +159,25 @@
     .b-err { background: #fee2e2; color: #991b1b; }
     .cli-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
 
-    /* Produção - Barras de Progressão */
+    /* Produção */
     .prog-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0; }
     .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #dc2626 0%, #f59e0b 50%, #16a34a 100%); transition: width 0.3s ease; }
     .gestor-row { padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
     .gestor-row:last-child { border-bottom: none; }
     .gestor-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--navy); }
 
-    /* Navegação Inferior (4 abas) */
+    /* MENU INFERIOR SEMPRE TRAVADO EMBAIXO */
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      flex: 0 0 auto;
+      background: #ffffff;
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-top: 8px;
+      padding-left: 4px;
+      padding-right: 4px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 40;
     }
     .nav-btn {
       background: none; border: none; color: var(--muted); cursor: pointer;
@@ -149,179 +197,187 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="top-row">
-      <div class="brand">
-        <img src="./icon-192.png" alt="Predial APP" />
-        <div>
-          <h1>Predial APP</h1>
-          <div class="sub-brand">Painel Executivo • Somente Consulta</div>
+  <div class="app-shell">
+    <!-- TOPO FIXO -->
+    <header>
+      <div class="top-row">
+        <div class="brand">
+          <img src="./icon-192.png" alt="Predial APP" />
+          <div>
+            <h1>Predial APP</h1>
+            <div class="sub-brand">Painel Executivo • Somente Consulta</div>
+          </div>
         </div>
+        <button id="btnSync" class="btn-sync" onclick="fetchRemote(true)">↻ Atualizar</button>
       </div>
-      <button class="btn-sync" onclick="fetchRemote()">↻ Atualizar</button>
-    </div>
-    <div class="status-row">
-      <span id="netPill" class="pill online">Online</span>
-      <span id="updPill" class="pill">Atualizado: —</span>
-    </div>
-  </header>
-
-  <div class="wrap">
-    <!-- 1. HOME (RESUMO EXECUTIVO) -->
-    <section id="view-home" class="view active">
-      <div class="sec-title">Resumo da Carteira</div>
-      <div class="kpi-grid">
-        <div class="kpi full">
-          <div class="kpi-lbl">Faturado no Último Mês (<span id="hUltComp">—</span>)</div>
-          <div class="kpi-val" id="hFaturado">R$ 0,00</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Condomínios Ativos</div>
-          <div class="kpi-val" id="hConds">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Total de Unidades</div>
-          <div class="kpi-val" id="hUnids">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Entradas / Saídas</div>
-          <div class="kpi-val" id="hMov">+0 / -0</div>
-          <div class="kpi-sub">No ano de <span id="hAnoMov">2026</span></div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Assembleias no Ano</div>
-          <div class="kpi-val" id="hAsm">—</div>
-          <div class="kpi-sub" id="hAsmSub">Vincule ID no script</div>
-        </div>
-        <div class="kpi full alert" onclick="switchView('cli'); setFiltroCli('mandato60');">
-          <div class="kpi-lbl">Mandatos Vencendo em até 60 Dias</div>
-          <div class="kpi-val" id="hMandatos">0</div>
-          <div class="kpi-sub">Toque para listar os condomínios em alerta →</div>
-        </div>
+      <div class="status-row">
+        <span id="netPill" class="pill online">Online</span>
+        <span id="updPill" class="pill">Atualizado: —</span>
       </div>
+    </header>
 
-      <div class="sec-title">Acessar Painéis</div>
-      <div class="nav-cards">
-        <div class="nav-card" onclick="switchView('fin')">
-          <div class="nc-left">
-            <div class="nc-ico">💰</div>
-            <div>
-              <div class="nc-title">Financeiro</div>
-              <div class="nc-desc">Garantidoras, ticket médio e faturamento</div>
+    <!-- MIOLO ROLÁVEL -->
+    <main id="contentScroll" class="content-scroll">
+      <div class="wrap">
+        <div id="errBanner" class="err-banner"></div>
+
+        <!-- 1. HOME -->
+        <section id="view-home" class="view active">
+          <div class="sec-title">Resumo da Carteira</div>
+          <div class="kpi-grid">
+            <div class="kpi full">
+              <div class="kpi-lbl">Faturado no Último Mês (<span id="hUltComp">—</span>)</div>
+              <div class="kpi-val" id="hFaturado">R$ 0,00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Condomínios Ativos</div>
+              <div class="kpi-val" id="hConds">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Total de Unidades</div>
+              <div class="kpi-val" id="hUnids">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Entradas / Saídas</div>
+              <div class="kpi-val" id="hMov">+0 / -0</div>
+              <div class="kpi-sub">No ano de <span id="hAnoMov">2026</span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Assembleias no Ano</div>
+              <div class="kpi-val" id="hAsm">—</div>
+              <div class="kpi-sub" id="hAsmSub">Opcional: ID_BD_ASSEMBLEIAS</div>
+            </div>
+            <div class="kpi full alert" onclick="switchView('cli'); setFiltroCli('mandato60');">
+              <div class="kpi-lbl">Mandatos Vencendo em até 60 Dias</div>
+              <div class="kpi-val" id="hMandatos">0</div>
+              <div class="kpi-sub">Toque para listar os condomínios em alerta →</div>
             </div>
           </div>
-          <span class="nc-arrow">›</span>
-        </div>
-        <div class="nav-card" onclick="switchView('cli')">
-          <div class="nc-left">
-            <div class="nc-ico">🏢</div>
-            <div>
-              <div class="nc-title">Clientes</div>
-              <div class="nc-desc">Condomínios, síndicos, consultores e mandatos</div>
+
+          <div class="sec-title">Acessar Painéis</div>
+          <div class="nav-cards">
+            <div class="nav-card" onclick="switchView('fin')">
+              <div class="nc-left">
+                <div class="nc-ico">💰</div>
+                <div>
+                  <div class="nc-title">Financeiro</div>
+                  <div class="nc-desc">Garantidoras, ticket médio e faturamento</div>
+                </div>
+              </div>
+              <span class="nc-arrow">›</span>
+            </div>
+            <div class="nav-card" onclick="switchView('cli')">
+              <div class="nc-left">
+                <div class="nc-ico">🏢</div>
+                <div>
+                  <div class="nc-title">Clientes</div>
+                  <div class="nc-desc">Condomínios, síndicos, consultores e mandatos</div>
+                </div>
+              </div>
+              <span class="nc-arrow">›</span>
+            </div>
+            <div class="nav-card" onclick="switchView('prod')">
+              <div class="nc-left">
+                <div class="nc-ico">📈</div>
+                <div>
+                  <div class="nc-title">Produção</div>
+                  <div class="nc-desc">Barras de rateio por gestor e recepção</div>
+                </div>
+              </div>
+              <span class="nc-arrow">›</span>
             </div>
           </div>
-          <span class="nc-arrow">›</span>
-        </div>
-        <div class="nav-card" onclick="switchView('prod')">
-          <div class="nc-left">
-            <div class="nc-ico">📈</div>
-            <div>
-              <div class="nc-title">Produção</div>
-              <div class="nc-desc">Barras de rateio por gestor e recepção</div>
+        </section>
+
+        <!-- 2. FINANCEIRO -->
+        <section id="view-fin" class="view">
+          <div class="sec-title">Indicadores Financeiros</div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-lbl">Último Mês</div>
+              <div class="kpi-val" id="fUltMes">R$ 0,00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Média 90 Dias</div>
+              <div class="kpi-val" id="fMedia90">R$ 0,00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Ticket Médio / Cond.</div>
+              <div class="kpi-val" id="fTicketCond">R$ 0,00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Ticket Médio / Unid.</div>
+              <div class="kpi-val" id="fTicketUnid">R$ 0,00</div>
             </div>
           </div>
-          <span class="nc-arrow">›</span>
-        </div>
-      </div>
-    </section>
 
-    <!-- 2. FINANCEIRO -->
-    <section id="view-fin" class="view">
-      <div class="sec-title">Indicadores Financeiros</div>
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-lbl">Último Mês</div>
-          <div class="kpi-val" id="fUltMes">R$ 0,00</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Média 90 Dias</div>
-          <div class="kpi-val" id="fMedia90">R$ 0,00</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Ticket Médio / Cond.</div>
-          <div class="kpi-val" id="fTicketCond">R$ 0,00</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Ticket Médio / Unid.</div>
-          <div class="kpi-val" id="fTicketUnid">R$ 0,00</div>
-        </div>
-      </div>
+          <div class="box">
+            <div class="box-title">Filtro por Garantidora</div>
+            <div id="chipsGar" class="chips"></div>
+            <div id="barGar" class="bar-wrap"></div>
+            <div id="tabelaGar"></div>
+          </div>
+        </section>
 
-      <div class="box">
-        <div class="box-title">Filtro por Garantidora</div>
-        <div id="chipsGar" class="chips"></div>
-        <div id="barGar" class="bar-wrap"></div>
-        <div id="tabelaGar"></div>
-      </div>
-    </section>
+        <!-- 3. CLIENTES -->
+        <section id="view-cli" class="view">
+          <div class="sec-title">Consulta da Carteira</div>
+          <div class="chips" style="margin-bottom:8px;">
+            <button id="fcli-todos" class="chip active" onclick="setFiltroCli('todos')">Todos</button>
+            <button id="fcli-mandato60" class="chip" onclick="setFiltroCli('mandato60')">Mandato ≤ 60d</button>
+          </div>
+          <input id="buscaCli" class="search" placeholder="Buscar condomínio, síndico ou consultor..." oninput="renderClientes()" />
+          <div id="listaCli" class="list"></div>
+        </section>
 
-    <!-- 3. CLIENTES -->
-    <section id="view-cli" class="view">
-      <div class="sec-title">Consulta da Carteira</div>
-      <div class="chips" style="margin-bottom:8px;">
-        <button id="fcli-todos" class="chip active" onclick="setFiltroCli('todos')">Todos</button>
-        <button id="fcli-mandato60" class="chip" onclick="setFiltroCli('mandato60')">Mandato ≤ 60d</button>
-      </div>
-      <input id="buscaCli" class="search" placeholder="Buscar condomínio, síndico ou consultor..." oninput="renderClientes()" />
-      <div id="listaCli" class="list"></div>
-    </section>
+        <!-- 4. PRODUÇÃO -->
+        <section id="view-prod" class="view">
+          <div class="sec-title">Progresso do Rateio (Empresa)</div>
+          <div class="box" id="boxRateioGlobal">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <strong style="color:var(--navy);font-size:15px;">Total da Empresa</strong>
+              <strong id="rGlobalPct" style="color:var(--navy);font-size:18px;">0%</strong>
+            </div>
+            <div class="prog-track"><div id="rGlobalBar" class="prog-fill" style="width:0%;"></div></div>
+            <div id="rGlobalSub" style="font-size:11.5px;color:var(--muted);font-weight:600;">Conecte o ID_RATEIO no Code_CO_PWA.gs</div>
+          </div>
 
-    <!-- 4. PRODUÇÃO -->
-    <section id="view-prod" class="view">
-      <div class="sec-title">Progresso do Rateio (Empresa)</div>
-      <div class="box" id="boxRateioGlobal">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <strong style="color:var(--navy);font-size:15px;">Total da Empresa</strong>
-          <strong id="rGlobalPct" style="color:var(--navy);font-size:18px;">0%</strong>
-        </div>
-        <div class="prog-track"><div id="rGlobalBar" class="prog-fill" style="width:0%;"></div></div>
-        <div id="rGlobalSub" style="font-size:11.5px;color:var(--muted);font-weight:600;">Conecte o ID_RATEIO no Code_CO_PWA.gs</div>
-      </div>
+          <div class="box">
+            <div class="box-title">Por Gestor / Consultor</div>
+            <div id="listaGestores"></div>
+          </div>
 
-      <div class="box">
-        <div class="box-title">Por Gestor / Consultor</div>
-        <div id="listaGestores"></div>
+          <div class="sec-title">Indicador de Recepção</div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-lbl">Atendimentos (7 dias)</div>
+              <div class="kpi-val" id="pRec7d">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Hoje / Total Log</div>
+              <div class="kpi-val" id="pRecHoje">0 / 0</div>
+            </div>
+          </div>
+        </section>
       </div>
+    </main>
 
-      <div class="sec-title">Indicador de Recepção</div>
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-lbl">Atendimentos (7 dias)</div>
-          <div class="kpi-val" id="pRec7d">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Hoje / Total Log</div>
-          <div class="kpi-val" id="pRecHoje">0 / 0</div>
-        </div>
-      </div>
-    </section>
+    <!-- RODAPÉ SEMPRE FIXO -->
+    <nav class="bottom-nav">
+      <button id="nav-home" class="nav-btn active" onclick="switchView('home')">
+        <span class="ico">🏠</span><span>Home</span>
+      </button>
+      <button id="nav-fin" class="nav-btn" onclick="switchView('fin')">
+        <span class="ico">💰</span><span>Financeiro</span>
+      </button>
+      <button id="nav-cli" class="nav-btn" onclick="switchView('cli')">
+        <span class="ico">🏢</span><span>Clientes</span>
+      </button>
+      <button id="nav-prod" class="nav-btn" onclick="switchView('prod')">
+        <span class="ico">📈</span><span>Produção</span>
+      </button>
+    </nav>
   </div>
-
-  <!-- NAVEGAÇÃO INFERIOR FIXA -->
-  <nav class="bottom-nav">
-    <button id="nav-home" class="nav-btn active" onclick="switchView('home')">
-      <span class="ico">🏠</span><span>Home</span>
-    </button>
-    <button id="nav-fin" class="nav-btn" onclick="switchView('fin')">
-      <span class="ico">💰</span><span>Financeiro</span>
-    </button>
-    <button id="nav-cli" class="nav-btn" onclick="switchView('cli')">
-      <span class="ico">🏢</span><span>Clientes</span>
-    </button>
-    <button id="nav-prod" class="nav-btn" onclick="switchView('prod')">
-      <span class="ico">📈</span><span>Produção</span>
-    </button>
-  </nav>
 
   <!-- MODAL FICHA DO CLIENTE -->
   <div id="modalCli" class="modal" onclick="fecharModal()">
@@ -336,7 +392,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbywIKMkQtKZcaZ9LL14aJPd8MuPI-DB8NtkF56O_qSQwxk9SAdRyrfG6tOwg5H9F9y_YA/exec';
-    const KEY_CACHE = 'predial_app_executivo_cache_v1';
+    const KEY_CACHE = 'predial_app_executivo_cache_v2';
     const PALETTE = ['#0f2342','#2563eb','#c59b27','#16a34a','#7c3aed','#db2777','#ea580c','#0891b2','#4f46e5','#65a30d'];
 
     let DATA = { resumoHome: {}, financeiro: { itens: [] }, clientes: [], producao: { rateio: { gestores: [] }, recepcao: {} } };
@@ -350,7 +406,18 @@
         document.getElementById('view-' + id).classList.toggle('active', id === v);
         document.getElementById('nav-' + id).classList.toggle('active', id === v);
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('contentScroll').scrollTop = 0;
+    }
+
+    function showErr(msg) {
+      const el = document.getElementById('errBanner');
+      if (!msg) {
+        el.classList.remove('show');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.classList.add('show');
     }
 
     function updateNet() {
@@ -367,18 +434,38 @@
       } catch (e) {}
     }
 
-    async function fetchRemote() {
+    async function fetchRemote(isManual) {
       updateNet();
-      if (!navigator.onLine) return;
+      if (!navigator.onLine) {
+        if (isManual) showErr('Sem internet no momento. Exibindo o último dado salvo no aparelho.');
+        return;
+      }
+      const btn = document.getElementById('btnSync');
+      btn.textContent = 'Sincronizando...';
       try {
-        const res = await fetch(API_URL, { method: 'GET' });
-        const json = await res.json();
+        const url = API_URL + '?t=' + Date.now();
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch (parseErr) {
+          showErr('A API não retornou JSON. Verifique no Apps Script: Implantar > Gerenciar implantações > Nova versão e "Quem pode acessar: Qualquer pessoa".');
+          btn.textContent = '↻ Atualizar';
+          return;
+        }
         if (json && json.ok) {
           DATA = json;
           localStorage.setItem(KEY_CACHE, JSON.stringify(DATA));
+          showErr('');
           renderAll();
+        } else {
+          showErr('Erro retornado pela planilha: ' + (json && json.error ? json.error : 'resposta inválida.'));
         }
-      } catch (e) {}
+      } catch (e) {
+        showErr('Falha ao conectar com o Google Apps Script. Exibindo o último dado salvo.');
+      }
+      btn.textContent = '↻ Atualizar';
     }
 
     function setFiltroCli(f) {
@@ -544,12 +631,12 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-    window.addEventListener('online', fetchRemote);
+    window.addEventListener('online', () => fetchRemote(false));
     window.addEventListener('offline', updateNet);
 
     loadCache();
     renderAll();
-    fetchRemote();
+    fetchRemote(false);
   </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'predial-co-pwa-v1';
+const CACHE_NAME = 'predial-app-v3';
 const ASSETS = [
   './',
   './index.html',

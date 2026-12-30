@@ -2,7 +2,7 @@
    Estratégia: HTML sempre da rede primeiro (nunca prende versão velha),
    imagens/manifest do cache com atualização em segundo plano.
    A API (Apps Script) nunca passa por cache. */
-const CACHE_NAME = 'predial-app-v8-bi';
+const CACHE_NAME = 'predial-app-v9-bi';
 const ASSETS = [
   './manifest.json',
   './icon-192.png',

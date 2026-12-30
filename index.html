@@ -37,8 +37,8 @@
   header.topbar{
     flex:0 0 auto;background:linear-gradient(135deg,var(--navy),var(--navy2));
     color:#fff;border-bottom:2px solid var(--gold);
-    padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
-    display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:30;
+    padding:calc(20px + env(safe-area-inset-top)) 14px 10px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:10px;z-index:30;
   }
   header.topbar img.logo{height:34px;width:auto;display:block}
   .top-right{text-align:right;min-width:0}
@@ -260,7 +260,6 @@
     <div class="top-right">
       <div class="top-title">Business Intelligence</div>
       <div class="top-upd" id="topUpd">Atualizado às —</div>
-      <button class="btn-sair" id="btnSair" type="button">Sair</button>
     </div>
   </header>
 
@@ -446,7 +445,6 @@ function sair(){
   document.getElementById('appShell').classList.add('hidden');
   document.getElementById('pinScreen').classList.remove('hidden');
 }
-document.getElementById('btnSair').addEventListener('click', sair);
 
 function entrar(dados){
   DATA = dados;
@@ -638,7 +636,7 @@ function cardFaturamento(){
       card.append(row);
     });
   } else {
-    const box = aguardando('O gráfico dos últimos 12 meses e os recortes por trimestre/ano aparecem quando a API enviar a série mensal (financeiro.serie12m). O valor do último mês acima já vem da fonte atual.');
+    const box = aguardando('O gráfico dos últimos 12 meses e os recortes por trimestre/ano aparecem quando o histórico mensal estiver completo. O valor do último mês acima já é o dado atual.');
     box.style.marginTop='12px'; card.append(box);
   }
   return card;
@@ -690,7 +688,7 @@ function cardsCarteira(){
       (estado.carteiraFiltro==='mes'?'Neste mês':'Neste ano')+': '+fmtNum(ent)+' entradas, '
       +fmtNum(sai)+' saídas, saldo '+(saldo>=0?'+':'')+fmtNum(saldo)+'.'));
   } else {
-    filtro.append(h('div','sub','Entradas e saídas do mês aparecem quando a API enviar resumoHome.entradasMes/saidasMes. O recorte do ano já está disponível.'));
+    filtro.append(h('div','sub','Entradas e saídas do período aparecem quando o histórico de contratos estiver completo.'));
   }
   filtro.style.marginTop='10px'; wrap.append(filtro);
   return wrap;

@@ -1,624 +1,1104 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f2342" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Predial APP" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>Predial APP</title>
-  <style>
-    :root {
-      --navy: #0f2342;
-      --navy-mid: #1a365d;
-      --gold: #c59b27;
-      --blue: #2563eb;
-      --green: #16a34a;
-      --amber: #d97706;
-      --red: #dc2626;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f2342" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Predial App" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="manifest" href="./manifest.json" />
+<title>Predial App — Business Intelligence</title>
+<style>
+  :root{
+    --navy:#0f2342; --navy2:#16305a; --blue:#0b6fa4; --sky:#38bdf8;
+    --gold:#c59b27; --gold2:#d4a017;
+    --bg:#eef2f6; --card:#ffffff; --border:#dde3ea;
+    --text:#0f172a; --muted:#64748b;
+    --green:#15803d; --green-bg:#dcfce7;
+    --amber:#b45309; --amber-bg:#fef3c7;
+    --red:#b91c1c; --red-bg:#fee2e2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;height:100dvh}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);
+    max-width:480px;margin:0 auto;position:relative;
+    box-shadow:0 0 40px rgba(15,35,66,.18);
+  }
+  .num{font-variant-numeric:tabular-nums}
+  button{font-family:inherit}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  /* ---------- Casca: topo fixo / miolo rolável / menu fixo ---------- */
+  .shell{display:flex;flex-direction:column;height:100%;height:100dvh}
+  header.topbar{
+    flex:0 0 auto;background:linear-gradient(135deg,var(--navy),var(--navy2));
+    color:#fff;border-bottom:2px solid var(--gold);
+    padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:30;
+  }
+  header.topbar img.logo{height:34px;width:auto;display:block}
+  .top-right{text-align:right;min-width:0}
+  .top-title{font-size:13.5px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+  .top-upd{font-size:10.5px;color:#cbd5e1;font-weight:600;margin-top:1px;white-space:nowrap}
+  .btn-sair{
+    margin-top:3px;background:rgba(255,255,255,.14);color:#fff;
+    border:1px solid rgba(255,255,255,.3);border-radius:7px;
+    font-size:10px;font-weight:700;padding:3px 9px;cursor:pointer;
+  }
+  main.scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 18px}
+  nav.bottomnav{
+    flex:0 0 auto;background:#fff;border-top:1px solid var(--border);
+    display:grid;grid-template-columns:repeat(5,1fr);
+    padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:30;
+  }
+  .nav-btn{
+    background:none;border:none;color:var(--muted);cursor:pointer;position:relative;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:10px;font-weight:700;padding:5px 1px;min-height:46px;justify-content:center;
+  }
+  .nav-btn svg{width:21px;height:21px}
+  .nav-btn.active{color:var(--navy)}
+  .nav-btn.dim{opacity:.45}
+  .badge-balao{
+    position:absolute;top:1px;right:calc(50% - 19px);
+    background:var(--red);color:#fff;font-size:9.5px;font-weight:800;
+    min-width:17px;height:17px;border-radius:999px;padding:0 4px;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid #fff;
+  }
 
-    html, body {
-      height: 100%; height: 100dvh; width: 100%; overflow: hidden;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
-    }
+  /* ---------- Tela de acesso (PIN) ---------- */
+  .pin-screen{
+    position:fixed;inset:0;max-width:480px;margin:0 auto;z-index:80;
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,#1d406e 100%);
+    color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:28px 26px calc(28px + env(safe-area-inset-bottom));text-align:center;
+  }
+  .pin-screen img.logo{width:min(280px,78vw);height:auto;margin-bottom:8px}
+  .pin-title{font-size:15px;font-weight:800;letter-spacing:.4px;margin-top:10px}
+  .pin-sub{font-size:12px;color:#cbd5e1;margin-top:5px;line-height:1.45;max-width:300px}
+  .pin-dots{display:flex;gap:14px;margin:26px 0 6px}
+  .pin-dot{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
+  .pin-dot.on{background:var(--gold2);border-color:var(--gold2)}
+  .pin-erro{min-height:18px;font-size:12px;font-weight:700;color:#fca5a5;margin-top:8px}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;margin-top:14px}
+  .pin-key{
+    height:60px;border-radius:16px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08);color:#fff;font-size:23px;font-weight:700;cursor:pointer;
+  }
+  .pin-key:active{background:rgba(255,255,255,.22)}
+  .pin-key.fn{font-size:13px;font-weight:800}
+  .pin-foot{margin-top:26px;font-size:10px;color:#94a3b8;line-height:1.5}
+  .hidden{display:none!important}
 
-    .app-shell { display: flex; flex-direction: column; height: 100%; height: 100dvh; width: 100%; overflow: hidden; }
+  /* ---------- Seções e cards ---------- */
+  section.bloco{scroll-margin-top:8px;margin-bottom:14px}
+  .sec-head{display:flex;align-items:center;gap:8px;margin:2px 2px 9px}
+  .sec-head::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--gold);flex:0 0 auto}
+  .sec-head h2{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--navy)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(15,35,66,.04)}
+  .card.navy{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:none}
+  .lbl{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  .card.navy .lbl{color:#bcd0ea}
+  .big{font-size:27px;font-weight:800;color:var(--navy);line-height:1.12}
+  .card.navy .big{color:#fff}
+  .sub{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.45}
+  .card.navy .sub{color:#cbd5e1}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid2 .card{margin-bottom:0}
+  .stack-line{font-size:12px;font-weight:700;color:var(--text);margin-top:3px}
+  .stack-line .up{color:var(--green)} .stack-line .down{color:var(--red)}
+  .rs{font-size:13px;font-weight:800;color:var(--muted);margin-right:4px}
+  .aguardando{
+    border:1.5px dashed #cbd5e1;border-radius:12px;padding:13px;
+    font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;background:#f8fafc;
+  }
+  .aguardando strong{color:var(--navy)}
+  .em-breve{
+    display:inline-block;background:var(--amber-bg);color:var(--amber);
+    font-size:10px;font-weight:800;letter-spacing:.5px;border-radius:999px;padding:3px 10px;
+  }
 
-    /* BARRA AZUL MAIS ALTA PARA FUGIR DO EFEITO DO TOPO DO IPHONE */
-    header {
-      flex: 0 0 auto;
-      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
-      color: #fff;
-      border-bottom: 3.5px solid var(--gold);
-      padding-top: calc(44px + env(safe-area-inset-top));
-      padding-left: 16px;
-      padding-right: 16px;
-      padding-bottom: 18px;
-      z-index: 30;
-    }
-    .header-grid { display: flex; justify-content: space-between; align-items: stretch; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .logo-wrap { width: 52px; height: 54px; display: flex; align-items: flex-end; justify-content: center; flex-shrink: 0; }
-    .brand-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-    h1 { font-size: 19px; font-weight: 800; line-height: 1.15; letter-spacing: -0.2px; white-space: nowrap; }
-    .sub-brand { font-size: 12px; color: #cbd5e1; font-weight: 500; margin-top: 2px; white-space: nowrap; }
-    .header-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 7px; flex-shrink: 0; }
-    .btn-sync {
-      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 9px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .status-col { display: flex; align-items: center; gap: 5px; font-size: 10px; }
-    .pill { padding: 3px 8px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.16); color: #fff; white-space: nowrap; }
-    .pill.offline { background: #fee2e2; color: #991b1b; }
-    .pill.online { background: #dcfce7; color: #166534; }
+  /* seletores discretos */
+  .seg{display:inline-flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px}
+  .seg button{
+    border:none;background:transparent;color:#dbe7f5;font-size:10.5px;font-weight:800;
+    padding:5px 10px;border-radius:999px;cursor:pointer;min-height:28px;
+  }
+  .seg button.active{background:#fff;color:var(--navy)}
+  .seg.light{background:#eef2f6;border-color:var(--border)}
+  .seg.light button{color:var(--muted)}
+  .seg.light button.active{background:var(--navy);color:#fff}
+  .seg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .seg-row .lbl{flex:1 1 auto}
 
-    .content-scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px; display: flex; flex-direction: column; }
-    .wrap { max-width: 680px; width: 100%; margin: 0 auto; flex: 1 1 auto; display: flex; flex-direction: column; }
-    .view { display: none; }
-    .view.active { display: block; }
+  .linha-metrica{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.16)}
+  .linha-metrica:first-of-type{margin-top:10px}
+  .linha-metrica span{font-size:11.5px;font-weight:700;color:#cbd5e1}
+  .linha-metrica strong{font-size:14px;font-weight:800;color:#fff}
+  .delta-up{color:#4ade80!important}.delta-down{color:#fca5a5!important}
 
-    /* HOME EM TELA CHEIA */
-    #view-home.active { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 100%; }
-    .home-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: 1.05fr 1fr 1fr 1fr; gap: 12px; flex: 1 1 auto; min-height: 0; }
-    .hkpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px 14px; box-shadow: 0 3px 10px rgba(15,23,42,0.04);
-      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
-    }
-    .hkpi.full { grid-column: span 2; border-left: 5px solid var(--gold); }
-    .hkpi.alert { border-left: 5px solid var(--amber); cursor: pointer; }
-    .hkpi-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; }
-    .hkpi-val { font-size: 30px; font-weight: 800; color: var(--navy); margin-top: 8px; line-height: 1.05; }
-    .hkpi.full .hkpi-val { font-size: 32px; }
-    .hkpi-sub { font-size: 11px; color: var(--muted); margin-top: 5px; font-weight: 600; }
+  /* barras horizontais (garantidoras / motivos) */
+  .hbar{padding:9px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left}
+  .hbar:last-child{border-bottom:none}
+  .hbar-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .hbar-nome{font-size:12.5px;font-weight:800;color:var(--navy)}
+  .hbar-val{font-size:12px;font-weight:800;color:var(--text);white-space:nowrap}
+  .hbar-val small{color:var(--muted);font-weight:700}
+  .hbar-track{height:9px;background:#e8edf3;border-radius:999px;overflow:hidden;margin-top:6px}
+  .hbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--navy),var(--blue))}
+  .hbar.active .hbar-nome{color:var(--blue)}
+  .hbar.active .hbar-fill{background:linear-gradient(90deg,var(--blue),var(--sky))}
+  .lista-condos{margin-top:8px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:4px 11px}
+  .lista-condos .row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #eef2f6;font-size:11.5px}
+  .lista-condos .row:last-child{border-bottom:none}
+  .lista-condos .row b{color:var(--navy);font-weight:700}
+  .lista-condos .row span{color:var(--muted);font-weight:600;white-space:nowrap}
 
-    .err-banner {
-      display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
-      border-radius: 10px; padding: 10px 12px; font-size: 11.5px; margin-bottom: 12px; line-height: 1.35;
-    }
-    .err-banner.show { display: block; }
+  /* linha do tempo (mandatos / próximos 30 dias) */
+  .grupo-faixa{font-size:11px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 4px;display:flex;justify-content:space-between}
+  .grupo-faixa small{color:var(--muted);font-weight:700;text-transform:none;letter-spacing:0}
+  .tl-item{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;align-items:flex-start}
+  .tl-item:last-child{border-bottom:none}
+  .tl-data{
+    flex:0 0 46px;text-align:center;background:#eef4fb;border-radius:10px;padding:6px 2px;
+  }
+  .tl-data b{display:block;font-size:15px;font-weight:800;color:var(--navy);line-height:1}
+  .tl-data span{font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase}
+  .tl-data.urgente{background:var(--red-bg)} .tl-data.urgente b{color:var(--red)}
+  .tl-corpo{flex:1;min-width:0}
+  .tl-titulo{font-size:13px;font-weight:800;color:var(--text)}
+  .tl-desc{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.45;margin-top:1px}
+  .tl-detalhe{font-size:11.5px;color:var(--text);font-weight:600;line-height:1.55;margin-top:6px;background:#f8fafc;border-radius:9px;padding:8px 10px}
+  .pill{display:inline-block;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;vertical-align:1px}
+  .pill.red{background:var(--red-bg);color:var(--red)}
+  .pill.amber{background:var(--amber-bg);color:var(--amber)}
+  .pill.green{background:var(--green-bg);color:var(--green)}
 
-    .sec-title {
-      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
-      color: var(--navy); margin: 0 2px 10px; display: flex; align-items: center; gap: 8px;
-    }
-    .sec-title::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--gold); }
+  /* rateio */
+  .rateio-bar-wrap{position:relative;margin:12px 2px 22px}
+  .rateio-track{height:16px;background:#e8edf3;border-radius:999px;overflow:hidden}
+  .rateio-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--navy),var(--blue),var(--sky));transition:width .5s ease}
+  .rateio-marca{
+    position:absolute;top:19px;transform:translateX(-50%);
+    font-size:10.5px;font-weight:800;color:var(--navy);white-space:nowrap;
+  }
+  .rateio-marca::before{
+    content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+    border:5px solid transparent;border-bottom-color:var(--gold2);border-top:none;
+  }
+  .cons{border-bottom:1px solid #f1f5f9}
+  .cons:last-child{border-bottom:none}
+  .cons-head{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;cursor:pointer;padding:10px 0;text-align:left}
+  .cons-nome{flex:1;font-size:13px;font-weight:800;color:var(--navy);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cons-pct{font-size:14px;font-weight:800}
+  .cons-track{flex:0 0 92px;height:8px;background:#e8edf3;border-radius:999px;overflow:hidden}
+  .cons-fill{height:100%;border-radius:999px}
+  .cons-status{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 12px}
+  .cons-status div{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center}
+  .cons-status b{display:block;font-size:16px;font-weight:800;color:var(--navy)}
+  .cons-status span{font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
-    .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-    .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; line-height: 1.1; }
+  /* assembleias / atas / atendimento */
+  .item-linha{padding:9px 0;border-bottom:1px solid #f1f5f9}
+  .item-linha:last-child{border-bottom:none}
+  .item-titulo{font-size:13px;font-weight:800;color:var(--text)}
+  .item-desc{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:1px}
+  .destaque-num{font-size:30px;font-weight:800;color:var(--navy);line-height:1.1}
+  .err-banner{
+    display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;
+    border-radius:11px;padding:11px 12px;font-size:12px;font-weight:600;line-height:1.45;margin-bottom:12px;
+  }
+  .err-banner.show{display:block}
+  .mock-banner{
+    background:var(--amber-bg);color:var(--amber);border-radius:11px;
+    padding:9px 12px;font-size:11.5px;font-weight:800;margin-bottom:12px;text-align:center;
+  }
 
-    .box { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px; margin-bottom: 12px; }
-    .box-title { font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 9px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip { border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--text); }
-    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  /* pontos de atenção */
+  .ponto{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #f1f5f9;align-items:flex-start}
+  .ponto:last-child{border-bottom:none}
+  .ponto-ico{
+    flex:0 0 30px;width:30px;height:30px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--amber-bg);color:var(--amber);
+  }
+  .ponto-ico.red{background:var(--red-bg);color:var(--red)}
+  .ponto-ico svg{width:17px;height:17px}
 
-    .bar-wrap { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin-bottom: 10px; }
-    .bar-seg { height: 100%; cursor: pointer; }
-    .gar-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
-    .gar-row:last-child { border-bottom: none; }
-
-    .search { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; margin-bottom: 10px; background: #fff; }
-    .list { display: flex; flex-direction: column; gap: 8px; }
-    .cli-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; cursor: pointer; }
-    .cli-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .cli-name { font-size: 14px; font-weight: 800; color: var(--navy); }
-    .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
-    .b-ok { background: #dcfce7; color: #166534; }
-    .b-warn { background: #fef3c7; color: #92400e; }
-    .b-err { background: #fee2e2; color: #991b1b; }
-    .cli-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
-
-    /* PRODUÇÃO: RATEIO NO ESTILO DO PAINEL ANEXO */
-    .rateio-total-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 15px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
-    }
-    .rateio-total-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .rateio-total-title { font-size: 15px; font-weight: 800; color: var(--navy); letter-spacing: 0.3px; }
-    .rateio-total-pct { font-size: 20px; font-weight: 800; color: var(--red); }
-    .rateio-track { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 7px; }
-    .rateio-track.sm { height: 9px; margin-bottom: 8px; }
-    .rateio-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #b91c1c 0%, #f59e0b 55%, #16a34a 100%); transition: width 0.3s ease; }
-    .rateio-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
-
-    .rateio-grid-title { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin: 4px 2px 8px; }
-    .consultores-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 16px; }
-    .cons-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
-    }
-    .cons-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 7px; }
-    .cons-name { font-size: 12.5px; font-weight: 800; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cons-pct { font-size: 14.5px; font-weight: 800; }
-    .cons-foot { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); font-weight: 600; }
-    .st-pill { padding: 2px 6px; border-radius: 5px; font-size: 9.5px; font-weight: 800; white-space: nowrap; }
-    .st-ok { background: #dcfce7; color: #166534; }
-    .st-err { background: #fee2e2; color: #b91c1c; }
-
-    .demanda-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; }
-    .demanda-row:last-child { border-bottom: none; }
-    .demanda-row span { color: var(--text); font-weight: 600; }
-    .demanda-row strong { color: var(--navy); font-weight: 800; }
-
-    .bottom-nav {
-      flex: 0 0 auto; background: #ffffff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding-top: 9px; padding-left: 4px; padding-right: 4px;
-      padding-bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted); cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10.5px; font-weight: 700; padding: 4px 2px;
-    }
-    .nav-btn .ico { font-size: 20px; line-height: 1; }
-    .nav-btn.active { color: var(--navy); }
-
-    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
-    .modal.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; padding: 16px; }
-    .row-kv { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; gap: 10px; }
-    .row-kv span:first-child { color: var(--muted); font-weight: 700; flex-shrink: 0; }
-    .row-kv span:last-child { font-weight: 700; text-align: right; color: var(--navy); }
-  </style>
+  /* assinatura */
+  footer.assinatura{
+    background:#fff;border:1px solid var(--border);border-radius:12px;
+    padding:8px 10px;margin-top:4px;
+    display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap;
+    font-size:8.5px;font-weight:800;letter-spacing:.4px;color:var(--muted);white-space:nowrap;
+  }
+  footer.assinatura img.r2al{height:17px;width:auto}
+  footer.assinatura img.predial{height:18px;width:auto}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <header>
-      <div class="header-grid">
-        <div class="brand">
-          <div class="logo-wrap">
-            <svg width="50" height="54" viewBox="0 0 60 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 58V18L32 10V36H18V58H12Z" stroke="#FFFFFF" stroke-width="3.5"/>
-              <path d="M22 6V14M32 6H18V16" stroke="#FFFFFF" stroke-width="3"/>
-              <path d="M26 58V24L44 30V58H26Z" stroke="#CBD5E1" stroke-width="3"/>
-              <line x1="2" y1="58" x2="40" y2="58" stroke="#FFFFFF" stroke-width="3.5"/>
-              <line x1="40" y1="58" x2="58" y2="58" stroke="#38BDF8" stroke-width="3.5"/>
-              <line x1="2" y1="62" x2="58" y2="62" stroke="#D4AF37" stroke-width="2.5"/>
-            </svg>
-          </div>
-          <div class="brand-text">
-            <h1>Painel Executivo</h1>
-            <div class="sub-brand">Predial Condomínios</div>
-          </div>
-        </div>
-        <div class="header-right">
-          <button id="btnSync" class="btn-sync" onclick="fetchRemote(true)">↻ Atualizar</button>
-          <div class="status-col">
-            <span id="netPill" class="pill online">Online</span>
-            <span id="updPill" class="pill">—</span>
-          </div>
-        </div>
-      </div>
-    </header>
 
-    <main id="contentScroll" class="content-scroll">
-      <div class="wrap">
-        <div id="errBanner" class="err-banner"></div>
+<!-- Tela de acesso: nenhum dado existe antes do PIN validado pela API -->
+<div id="pinScreen" class="pin-screen">
+  <img class="logo" src="./logopredial-branca.png" alt="Predial Condomínios" />
+  <div class="pin-title">Business Intelligence</div>
+  <div class="pin-sub">Acesso restrito à diretoria.<br/>Digite seu PIN pessoal para continuar.</div>
+  <div class="pin-dots" id="pinDots" aria-label="PIN"></div>
+  <div class="pin-erro" id="pinErro" role="alert"></div>
+  <div class="pin-pad" id="pinPad"></div>
+  <div class="pin-foot">Cada diretor tem um PIN próprio.<br/>Não compartilhe o seu.</div>
+</div>
 
-        <!-- 1. HOME -->
-        <section id="view-home" class="view active">
-          <div class="sec-title">Resumo da Carteira</div>
-          <div class="home-kpi-grid">
-            <div class="hkpi full" onclick="switchView('fin')">
-              <div class="hkpi-lbl">Último Faturamento — <span id="hUltComp">—</span></div>
-              <div class="hkpi-val" id="hFaturado">R$ 0,00</div>
-            </div>
-            <div class="hkpi" onclick="switchView('cli'); setFiltroCli('todos');">
-              <div class="hkpi-lbl">Condomínios Ativos</div>
-              <div class="hkpi-val" id="hConds">0</div>
-            </div>
-            <div class="hkpi" onclick="switchView('cli'); setFiltroCli('todos');">
-              <div class="hkpi-lbl">Unidades Geridas</div>
-              <div class="hkpi-val" id="hUnids">0</div>
-            </div>
-            <div class="hkpi">
-              <div class="hkpi-lbl">Novos Clientes no Ano</div>
-              <div class="hkpi-val" id="hEntradas">0</div>
-            </div>
-            <div class="hkpi">
-              <div class="hkpi-lbl">Saída de Clientes no Ano</div>
-              <div class="hkpi-val" id="hSaidas">0</div>
-            </div>
-            <div class="hkpi">
-              <div class="hkpi-lbl">Assembleias Realizadas no Ano</div>
-              <div class="hkpi-val" id="hAsm">0</div>
-              <div class="hkpi-sub" id="hAsmSub"></div>
-            </div>
-            <div class="hkpi alert" onclick="switchView('cli'); setFiltroCli('mandato60');">
-              <div class="hkpi-lbl">Mandatos Vencendo em até 60d</div>
-              <div class="hkpi-val" id="hMandatos">0</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. FINANCEIRO -->
-        <section id="view-fin" class="view">
-          <div class="sec-title">Indicadores Financeiros</div>
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="kpi-lbl">Último Mês</div>
-              <div class="kpi-val" id="fUltMes">R$ 0,00</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Média 90 Dias</div>
-              <div class="kpi-val" id="fMedia90">R$ 0,00</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Ticket Médio / Cond.</div>
-              <div class="kpi-val" id="fTicketCond">R$ 0,00</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Ticket Médio / Unid.</div>
-              <div class="kpi-val" id="fTicketUnid">R$ 0,00</div>
-            </div>
-          </div>
-          <div class="box">
-            <div class="box-title">Filtro por Garantidora</div>
-            <div id="chipsGar" class="chips"></div>
-            <div id="barGar" class="bar-wrap"></div>
-            <div id="tabelaGar"></div>
-          </div>
-        </section>
-
-        <!-- 3. CLIENTES -->
-        <section id="view-cli" class="view">
-          <div class="sec-title">Consulta da Carteira</div>
-          <div class="chips" style="margin-bottom:8px;">
-            <button id="fcli-todos" class="chip active" onclick="setFiltroCli('todos')">Todos</button>
-            <button id="fcli-mandato60" class="chip" onclick="setFiltroCli('mandato60')">Mandato ≤ 60d</button>
-          </div>
-          <input id="buscaCli" class="search" placeholder="Buscar condomínio, síndico ou consultor..." oninput="renderClientes()" />
-          <div id="listaCli" class="list"></div>
-        </section>
-
-        <!-- 4. PRODUÇÃO -->
-        <section id="view-prod" class="view">
-          <div class="sec-title">Progresso do Rateio</div>
-          <div class="rateio-total-card">
-            <div class="rateio-total-head">
-              <span class="rateio-total-title">TOTAL</span>
-              <span id="rGlobalPct" class="rateio-total-pct">0%</span>
-            </div>
-            <div class="rateio-track"><div id="rGlobalBar" class="rateio-fill" style="width:0%;"></div></div>
-            <div id="rGlobalSub" class="rateio-sub">0 de 0 condomínios finalizados</div>
-          </div>
-
-          <div class="rateio-grid-title">Finalização por Consultor</div>
-          <div id="listaGestores" class="consultores-grid"></div>
-
-          <div class="sec-title">Indicadores de Atendimento (Recepção)</div>
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="kpi-lbl">Atendimentos (Hoje)</div>
-              <div class="kpi-val" id="pRecHoje">0</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-lbl">Atendimentos no Mês</div>
-              <div class="kpi-val" id="pRecMes">0</div>
-            </div>
-          </div>
-          <div class="box">
-            <div class="box-title">Principais Demandas</div>
-            <div class="demanda-row"><span>Acesso ao App</span><strong>0</strong></div>
-            <div class="demanda-row"><span>Atualização Cadastral</span><strong>0</strong></div>
-            <div class="demanda-row"><span>2ª Via de Boleto</span><strong>0</strong></div>
-            <div class="demanda-row"><span>Reserva de Área Comum</span><strong>0</strong></div>
-            <div class="demanda-row"><span>Outros</span><strong>0</strong></div>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <nav class="bottom-nav">
-      <button id="nav-home" class="nav-btn active" onclick="switchView('home')"><span class="ico">🏠</span><span>Home</span></button>
-      <button id="nav-fin" class="nav-btn" onclick="switchView('fin')"><span class="ico">💰</span><span>Financeiro</span></button>
-      <button id="nav-cli" class="nav-btn" onclick="switchView('cli')"><span class="ico">🏢</span><span>Clientes</span></button>
-      <button id="nav-prod" class="nav-btn" onclick="switchView('prod')"><span class="ico">📈</span><span>Produção</span></button>
-    </nav>
-  </div>
-
-  <!-- MODAL FICHA DO CLIENTE -->
-  <div id="modalCli" class="modal" onclick="fecharModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong id="mTitulo" style="color:var(--navy);font-size:15px;"></strong>
-        <button class="chip" onclick="fecharModal()">Fechar</button>
-      </div>
-      <div id="mBody"></div>
+<div class="shell hidden" id="appShell">
+  <header class="topbar">
+    <img class="logo" src="./logopredial-branca.png" alt="Predial Condomínios" />
+    <div class="top-right">
+      <div class="top-title">Business Intelligence</div>
+      <div class="top-upd" id="topUpd">Atualizado às —</div>
+      <button class="btn-sair" id="btnSair" type="button">Sair</button>
     </div>
-  </div>
+  </header>
 
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbywIKMkQtKZcaZ9LL14aJPd8MuPI-DB8NtkF56O_qSQwxk9SAdRyrfG6tOwg5H9F9y_YA/exec';
-    const KEY_CACHE = 'predial_app_executivo_cache_v5';
-    const PALETTE = ['#0f2342','#2563eb','#c59b27','#16a34a','#7c3aed','#db2777','#ea580c','#0891b2','#4f46e5','#65a30d'];
-    const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  <main class="scroll" id="scroll">
+    <div id="mockBanner" class="mock-banner hidden">MODO DE TESTE LOCAL — dados fictícios, nenhuma chamada à API real</div>
+    <div id="errBanner" class="err-banner"></div>
+    <div id="conteudo"></div>
+    <footer class="assinatura">
+      <span>DESENVOLVIDO POR</span>
+      <img class="r2al" src="./logor2al.png" alt="R2AL Digital" />
+      <span>EXCLUSIVAMENTE PARA</span>
+      <img class="predial" src="./logopredial.png" alt="Predial Condomínios" />
+    </footer>
+  </main>
 
-    let DATA = { resumoHome: {}, financeiro: { itens: [] }, clientes: [], producao: { rateio: { gestores: [] }, recepcao: {} } };
-    let selectedGar = new Set();
-    let filtroCli = 'todos';
+  <nav class="bottomnav" id="bottomNav" aria-label="Menu"></nav>
+</div>
 
-    const fmtBRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+<script>
+'use strict';
+/* =====================================================================
+   Predial App — Business Intelligence (diretoria)
+   Segurança: nenhum dado é exibido antes de a API validar o PIN do
+   diretor. O PIN nunca está no código: é digitado, enviado no corpo
+   da requisição (POST) e guardado só na sessão do aparelho.
+   Contrato do backend: ver SEGURANCA.md
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyDUgJK_8vuc1lc0n9xxQPm40OyLUkMMw7zaYwbxlQBj77MqTbgTfBZtUVFiqtXhoR2/exec';
+const PIN_LEN = 4;
+const CACHE_KEY = 'predial_bi_cache_v1';
+const CACHE_TTL_MS = 30 * 60 * 1000; /* cache sensível expira em 30 min */
+const PIN_SESSION_KEY = 'predial_bi_pin_sessao';
 
-    function fmtDataBR(raw) {
-      if (!raw || raw === '—') return '—';
-      const s = String(raw).trim();
-      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-        const [y, m, d] = s.slice(0, 10).split('-');
-        return `${d}/${m}/${y}`;
-      }
-      const d = new Date(s);
-      if (!isNaN(d.getTime())) {
-        return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-      }
-      return s;
+/* Modo de teste: só em localhost/arquivo local, nunca em produção */
+const MOCK = (['localhost','127.0.0.1',''].includes(location.hostname))
+  && new URLSearchParams(location.search).has('mock');
+
+let DATA = null;
+let estado = {
+  periodo: 'mes',            /* mes | trimestre | ano */
+  ano: new Date().getFullYear(),
+  carteiraFiltro: 'ano',     /* mes | ano */
+  garantidoraSel: null,
+  realizadasFiltro: 'mes',   /* mes | ano */
+  consAberto: null,
+  mandatoAberto: null,
+};
+
+/* ---------------- utilidades seguras de DOM ----------------
+   Todo dado vindo da API entra via textContent. Nada de innerHTML
+   com dado cru, nada de onclick com string interpolada. */
+function h(tag, cls, texto){
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (texto != null) el.textContent = String(texto);
+  return el;
+}
+function svgIcone(path){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('fill','none');
+  svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','2');
+  svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
+  path.split('|').forEach(d=>{
+    const p = document.createElementNS(NS,'path'); p.setAttribute('d',d); svg.appendChild(p);
+  });
+  return svg;
+}
+const ICO = {
+  inicio:'M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5',
+  financeiro:'M4 20V10|M10 20V4|M16 20v-7|M22 20H2',
+  operacao:'M12 3v3|M12 18v3|M3 12h3|M18 12h3|M5.6 5.6l2.1 2.1|M16.3 16.3l2.1 2.1|M18.4 5.6l-2.1 2.1|M7.7 16.3l-2.1 2.1',
+  atendimento:'M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z',
+  alertas:'M12 3 2.5 20h19L12 3z|M12 10v4|M12 17.5h.01',
+};
+const fmtBRL = v => (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtBRL0 = v => (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const fmtNum = v => (Number(v)||0).toLocaleString('pt-BR');
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function parseData(raw){
+  if (!raw) return null;
+  const s = String(raw).trim();
+  let m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  const d = new Date(s); return isNaN(d) ? null : d;
+}
+function fmtDataCurta(raw){
+  const d = parseData(raw); if (!d) return '—';
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+}
+function aguardando(texto){
+  const box = h('div','aguardando');
+  box.append(h('strong',null,'Aguardando fonte de dados. '), document.createTextNode(texto));
+  return box;
+}
+/* ---------------- PIN: tela de acesso ---------------- */
+let pinDigitado = '';
+let pinOcupado = false;
+function desenhaDots(){
+  const box = document.getElementById('pinDots'); box.textContent = '';
+  for (let i=0;i<PIN_LEN;i++) box.append(h('div','pin-dot'+(i<pinDigitado.length?' on':'')));
+}
+function montaPad(){
+  const pad = document.getElementById('pinPad'); pad.textContent = '';
+  ['1','2','3','4','5','6','7','8','9','limpar','0','apagar'].forEach(k=>{
+    const b = h('button','pin-key'+(isNaN(k)?' fn':''), k==='limpar'?'Limpar':k==='apagar'?'⌫':k);
+    b.type = 'button';
+    b.addEventListener('click', ()=>teclaPin(k));
+    pad.append(b);
+  });
+}
+function teclaPin(k){
+  if (pinOcupado) return;
+  document.getElementById('pinErro').textContent = '';
+  if (k==='limpar') pinDigitado = '';
+  else if (k==='apagar') pinDigitado = pinDigitado.slice(0,-1);
+  else if (pinDigitado.length < PIN_LEN) pinDigitado += k;
+  desenhaDots();
+  if (pinDigitado.length === PIN_LEN) validarPin(pinDigitado);
+}
+function erroPin(msg){
+  document.getElementById('pinErro').textContent = msg;
+  pinDigitado = ''; desenhaDots(); pinOcupado = false;
+}
+async function validarPin(pin){
+  pinOcupado = true;
+  document.getElementById('pinErro').textContent = 'Verificando…';
+  try{
+    const dados = await buscarDados(pin);
+    sessionStorage.setItem(PIN_SESSION_KEY, pin);
+    entrar(dados);
+  }catch(e){
+    erroPin(e.message || 'Não foi possível validar. Tente novamente.');
+  }
+  pinOcupado = false;
+}
+
+/* ---------------- API (contrato em SEGURANCA.md) ----------------
+   POST com PIN no corpo. Sem PIN válido, o backend responde
+   {ok:false, erro:'pin_invalido'|'bloqueado'} e NENHUM dado. */
+async function buscarDados(pin){
+  if (MOCK) return mockBuscar(pin);
+  let res;
+  try{
+    res = await fetch(API_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({acao:'dados', pin}),
+      cache:'no-store',
+    });
+  }catch(e){ throw new Error('Sem conexão com o servidor. Verifique a internet.'); }
+  let json;
+  try{ json = await res.json(); }
+  catch(e){ throw new Error('Resposta inválida do servidor. Avise o suporte.'); }
+  if (!json || json.ok !== true){
+    if (json && json.erro === 'pin_invalido') throw new Error('PIN incorreto. Tente novamente.');
+    if (json && json.erro === 'bloqueado') throw new Error('Acesso temporariamente bloqueado por tentativas. Aguarde e tente de novo.');
+    throw new Error('Acesso não autorizado.');
+  }
+  salvarCache(json);
+  return json;
+}
+function salvarCache(dados){
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify({em:Date.now(), dados})); }catch(e){}
+}
+function lerCache(){
+  try{
+    const raw = localStorage.getItem(CACHE_KEY); if (!raw) return null;
+    const {em, dados} = JSON.parse(raw);
+    if (!em || Date.now()-em > CACHE_TTL_MS){ localStorage.removeItem(CACHE_KEY); return null; }
+    return dados;
+  }catch(e){ return null; }
+}
+function sair(){
+  sessionStorage.removeItem(PIN_SESSION_KEY);
+  localStorage.removeItem(CACHE_KEY);
+  localStorage.removeItem('predial_app_executivo_cache_v5'); /* cache da versão antiga */
+  DATA = null; pinDigitado = ''; desenhaDots();
+  document.getElementById('pinErro').textContent = '';
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('pinScreen').classList.remove('hidden');
+}
+document.getElementById('btnSair').addEventListener('click', sair);
+
+function entrar(dados){
+  DATA = dados;
+  document.getElementById('pinScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  if (MOCK) document.getElementById('mockBanner').classList.remove('hidden');
+  const dt = dados && dados.updatedAt ? new Date(dados.updatedAt) : null;
+  document.getElementById('topUpd').textContent =
+    'Atualizado às ' + (dt && !isNaN(dt)
+      ? dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+      : new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+  render();
+}
+function mostrarErro(msg){
+  const b = document.getElementById('errBanner');
+  b.textContent = msg || ''; b.classList.toggle('show', !!msg);
+}
+/* ---------------- dados derivados (só do que a API entrega) ---------------- */
+const resumo = () => (DATA && DATA.resumoHome) || {};
+const itensFin = () => (DATA && DATA.financeiro && Array.isArray(DATA.financeiro.itens)) ? DATA.financeiro.itens : [];
+const clientes = () => (DATA && Array.isArray(DATA.clientes)) ? DATA.clientes : [];
+const serie12m = () => (DATA && DATA.financeiro && Array.isArray(DATA.financeiro.serie12m)) ? DATA.financeiro.serie12m : null;
+
+function mandatosOrdenados(){
+  return clientes()
+    .filter(c => c.dias_mandato != null && Number(c.dias_mandato) <= 90)
+    .sort((a,b)=>Number(a.dias_mandato)-Number(b.dias_mandato));
+}
+/* Pontos de atenção: derivados de dados reais da API, nunca inventados.
+   Se a API enviar DATA.pontosAtencao, ele tem prioridade. */
+function pontosAtencao(){
+  if (DATA && Array.isArray(DATA.pontosAtencao)) return DATA.pontosAtencao;
+  const pontos = [];
+  const vencidos = clientes().filter(c=>c.dias_mandato!=null && Number(c.dias_mandato)<0);
+  const em30 = clientes().filter(c=>c.dias_mandato!=null && Number(c.dias_mandato)>=0 && Number(c.dias_mandato)<=30);
+  if (vencidos.length) pontos.push({nivel:'red', titulo: vencidos.length + (vencidos.length===1?' mandato vencido':' mandatos vencidos'),
+    desc:'Regularizar a eleição/renovação: ' + vencidos.slice(0,3).map(c=>c.condominio).join(', ') + (vencidos.length>3?' e outros':'') + '.'});
+  if (em30.length) pontos.push({nivel:'amber', titulo: em30.length + (em30.length===1?' mandato vence':' mandatos vencem') + ' em até 30 dias',
+    desc:'Preparar assembleia de eleição: ' + em30.slice(0,3).map(c=>c.condominio).join(', ') + (em30.length>3?' e outros':'') + '.'});
+  const gestores = (DATA && DATA.producao && DATA.producao.rateio && DATA.producao.rateio.gestores) || [];
+  const comAtraso = gestores.filter(g=>Number(g.atrasos)>0);
+  const totalAtrasos = comAtraso.reduce((s,g)=>s+Number(g.atrasos),0);
+  if (totalAtrasos) pontos.push({nivel:'amber', titulo: totalAtrasos + (totalAtrasos===1?' rateio em atraso':' rateios em atraso'),
+    desc:'Concentrados em ' + comAtraso.map(g=>g.nome).join(', ') + '. Ver a seção Operação.'});
+  const atas = DATA && DATA.atas;
+  if (atas && Number(atas.paradasMais15) > 0) pontos.push({nivel:'red',
+    titulo: atas.paradasMais15 + ' atas paradas há mais de 15 dias',
+    desc:'Ver os principais casos e motivos na seção Operação.'});
+  return pontos;
+}
+
+/* ---------------- menu inferior ---------------- */
+const MENU = [
+  {id:'inicio', rotulo:'Início', ico:ICO.inicio},
+  {id:'financeiro', rotulo:'Financeiro', ico:ICO.financeiro},
+  {id:'operacao', rotulo:'Operação', ico:ICO.operacao},
+  {id:'atendimento', rotulo:'Atendimento', ico:ICO.atendimento},
+  {id:'alertas', rotulo:'Alertas', ico:ICO.alertas},
+];
+function montaMenu(){
+  const nav = document.getElementById('bottomNav'); nav.textContent = '';
+  const qtd = pontosAtencao().length;
+  MENU.forEach(item=>{
+    const b = h('button','nav-btn'); b.type='button'; b.dataset.alvo = item.id;
+    b.append(svgIcone(item.ico), h('span',null,item.rotulo));
+    if (item.id==='alertas'){
+      if (qtd>0) b.append(h('span','badge-balao', qtd));
+      else b.classList.add('dim');
     }
+    b.addEventListener('click', ()=>{
+      const alvo = document.getElementById('sec-'+item.id);
+      if (alvo) alvo.scrollIntoView({behavior:'smooth', block:'start'});
+      else document.getElementById('scroll').scrollTo({top:document.getElementById('scroll').scrollHeight, behavior:'smooth'});
+    });
+    nav.append(b);
+  });
+}
+function observaSecoes(){
+  const botoes = [...document.querySelectorAll('.nav-btn')];
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if (!en.isIntersecting) return;
+      botoes.forEach(b=>b.classList.toggle('active', b.dataset.alvo===en.target.dataset.menu));
+    });
+  },{root:document.getElementById('scroll'), rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('section.bloco[data-menu]').forEach(s=>obs.observe(s));
+}
+function secao(id, menu, titulo){
+  const s = h('section','bloco'); s.id = 'sec-'+id; s.dataset.menu = menu;
+  const head = h('div','sec-head'); head.append(h('h2',null,titulo)); s.append(head);
+  return s;
+}
+function segControl(opcoes, atual, aoTrocar, claro){
+  const seg = h('div','seg'+(claro?' light':''));
+  opcoes.forEach(([valor,rotulo])=>{
+    const b = h('button', valor===atual?'active':'', rotulo); b.type='button';
+    b.addEventListener('click', ()=>{ if (valor!==atual) aoTrocar(valor); });
+    seg.append(b);
+  });
+  return seg;
+}
+/* ---------------- Financeiro: faturamento ---------------- */
+function serieDoAno(ano){
+  const s = serie12m(); if (!s) return null;
+  const doAno = s.filter(p=>{
+    const d = parseData(p.competencia) || (p.ano ? new Date(p.ano,(p.mes||1)-1,1) : null);
+    return d && d.getFullYear()===ano;
+  }).map(p=>{
+    const d = parseData(p.competencia) || new Date(p.ano,(p.mes||1)-1,1);
+    return {mes:d.getMonth(), valor:Number(p.valor)||0};
+  }).sort((a,b)=>a.mes-b.mes);
+  return doAno.length ? doAno : null;
+}
+function graficoLinha(pontos){
+  const W=640,H=210,PAD=26;
+  const max = Math.max(...pontos.map(p=>p.valor))*1.12 || 1;
+  const x = i => PAD + i*(W-2*PAD)/Math.max(pontos.length-1,1);
+  const y = v => H-34 - (v/max)*(H-64);
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('width','100%');
+  svg.setAttribute('role','img'); svg.setAttribute('aria-label','Gráfico de faturamento dos últimos 12 meses');
+  const area=document.createElementNS(NS,'path');
+  area.setAttribute('d', pontos.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.valor).toFixed(1)).join(' ')
+    + ` L${x(pontos.length-1).toFixed(1)} ${H-34} L${x(0).toFixed(1)} ${H-34} Z`);
+  area.setAttribute('fill','rgba(56,189,248,.22)'); svg.append(area);
+  const linha=document.createElementNS(NS,'path');
+  linha.setAttribute('d', pontos.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.valor).toFixed(1)).join(' '));
+  linha.setAttribute('fill','none'); linha.setAttribute('stroke','#38bdf8');
+  linha.setAttribute('stroke-width','3.5'); linha.setAttribute('stroke-linecap','round');
+  linha.setAttribute('stroke-linejoin','round'); svg.append(linha);
+  pontos.forEach((p,i)=>{
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',x(i)); c.setAttribute('cy',y(p.valor)); c.setAttribute('r','4.5');
+    c.setAttribute('fill','#fff'); c.setAttribute('stroke','#38bdf8'); c.setAttribute('stroke-width','2.5');
+    svg.append(c);
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',x(i)); t.setAttribute('y',H-12); t.setAttribute('text-anchor','middle');
+    t.setAttribute('font-size','17'); t.setAttribute('fill','#bcd0ea'); t.setAttribute('font-weight','700');
+    t.textContent = MESES[p.mes]; svg.append(t);
+  });
+  return svg;
+}
+function cardFaturamento(){
+  const r = resumo();
+  const card = h('div','card navy');
+  const rotuloPeriodo = {mes:'Faturamento do mês', trimestre:'Faturamento do trimestre', ano:'Faturamento do ano'}[estado.periodo];
+  const topo = h('div','seg-row');
+  topo.append(h('div','lbl', rotuloPeriodo));
+  const anos = [estado.ano-1, estado.ano, estado.ano+1];
+  const controles = h('div'); controles.style.display='flex'; controles.style.gap='6px'; controles.style.flexWrap='wrap';
+  controles.append(
+    segControl([['mes','Mês'],['trimestre','Trimestre'],['ano','Ano']], estado.periodo,
+      v=>{estado.periodo=v; render();}),
+    segControl(anos.map(a=>[a,String(a)]), estado.ano, v=>{estado.ano=v; render();})
+  );
+  topo.append(controles); card.append(topo);
 
-    function fmtComp(raw) {
-      if (!raw) return '—';
-      const s = String(raw).trim();
-      if (/^\d{4}-\d{2}/.test(s)) {
-        const [y, m] = s.split('-');
-        return (MESES[parseInt(m, 10) - 1] || m) + '/' + y;
-      }
-      const d = new Date(s);
-      if (!isNaN(d.getTime())) return MESES[d.getMonth()] + '/' + d.getFullYear();
-      return s;
-    }
+  const serie = serieDoAno(estado.ano);
+  let valor = null, acumulado = null, media = null, aumento = null;
+  if (serie){
+    const n = estado.periodo==='mes' ? 1 : estado.periodo==='trimestre' ? 3 : serie.length;
+    const recorte = serie.slice(-n);
+    valor = recorte.reduce((s,p)=>s+p.valor,0);
+    acumulado = serie.reduce((s,p)=>s+p.valor,0);
+    media = acumulado/serie.length;
+    if (serie.length>=2 && serie[0].valor>0)
+      aumento = (serie[serie.length-1].valor/serie[0].valor - 1)*100;
+  } else if (estado.periodo==='mes' && estado.ano===new Date().getFullYear()){
+    valor = Number(r.faturadoUltMes)||0;
+  }
+  const big = h('div','big num', valor==null ? '—' : fmtBRL0(valor));
+  big.style.marginTop='8px'; card.append(big);
+  if (r.ultCompetencia && estado.periodo==='mes'){
+    const d = parseData(r.ultCompetencia);
+    if (d) card.append(h('div','sub','Competência de '+MESES_L[d.getMonth()]+' de '+d.getFullYear()));
+  }
+  if (serie){
+    card.append(graficoLinha(serie));
+    const linhas = [
+      ['Acumulado em '+estado.ano, fmtBRL0(acumulado), ''],
+      ['Média mensal', fmtBRL0(media), ''],
+      ['Aumento na receita no ano', aumento==null?'—':(aumento>=0?'+':'')+aumento.toFixed(1).replace('.',',')+'%',
+        aumento==null?'':(aumento>=0?'delta-up':'delta-down')],
+    ];
+    linhas.forEach(([rot,val,cls])=>{
+      const row=h('div','linha-metrica');
+      row.append(h('span',null,rot), h('strong','num '+cls,val));
+      card.append(row);
+    });
+  } else {
+    const box = aguardando('O gráfico dos últimos 12 meses e os recortes por trimestre/ano aparecem quando a API enviar a série mensal (financeiro.serie12m). O valor do último mês acima já vem da fonte atual.');
+    box.style.marginTop='12px'; card.append(box);
+  }
+  return card;
+}
 
-    function pctColor(pct) {
-      if (pct >= 80) return '#16a34a';
-      if (pct >= 40) return '#d97706';
-      return '#b91c1c';
-    }
+/* ---------------- Início: carteira em números ---------------- */
+function cardsCarteira(){
+  const r = resumo();
+  const wrap = h('div');
+  const grid = h('div','grid2');
+  const c1 = h('div','card');
+  c1.append(h('div','lbl','Condomínios ativos'), h('div','big num', fmtNum(r.qtdCondominios)));
+  const ent = estado.carteiraFiltro==='mes' ? r.entradasMes : r.entradasAno;
+  const sai = estado.carteiraFiltro==='mes' ? r.saidasMes : r.saidasAno;
+  if (ent!=null) { const l=h('div','stack-line'); l.append(h('span','up','▲ '+fmtNum(ent)+' entradas')); c1.append(l); }
+  if (sai!=null) { const l=h('div','stack-line'); l.append(h('span','down','▼ '+fmtNum(sai)+' saídas')); c1.append(l); }
+  if (ent==null && sai==null) c1.append(h('div','sub','Entradas/saídas aguardando fonte'));
+  const c2 = h('div','card');
+  c2.append(h('div','lbl','Unidades geridas'), h('div','big num', fmtNum(r.totalUnidades)));
+  c2.append(h('div','sub','unidades sob gestão'));
+  grid.append(c1,c2); wrap.append(grid);
 
-    function switchView(v) {
-      ['home', 'fin', 'cli', 'prod'].forEach(id => {
-        document.getElementById('view-' + id).classList.toggle('active', id === v);
-        document.getElementById('nav-' + id).classList.toggle('active', id === v);
+  const gridB = h('div','grid2'); gridB.style.marginTop='10px';
+  const itens = itensFin();
+  const somaUlt = itens.reduce((s,i)=>s+(Number(i.ult_total)||0),0);
+  const base = somaUlt || Number(r.faturadoUltMes)||0;
+  const ticketCond = r.qtdCondominios ? base/Number(r.qtdCondominios) : 0;
+  const ticketUnid = r.totalUnidades ? base/Number(r.totalUnidades) : 0;
+  const c3 = h('div','card');
+  c3.append(h('div','lbl','Ticket médio / condomínio'));
+  const v3=h('div','big num'); v3.append(h('span','rs','R$'), document.createTextNode(fmtNum(Math.round(ticketCond))));
+  c3.append(v3);
+  const c4 = h('div','card');
+  c4.append(h('div','lbl','Ticket médio / unidade'));
+  const v4=h('div','big num'); v4.append(h('span','rs','R$'),
+    document.createTextNode(ticketUnid.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})));
+  c4.append(v4);
+  gridB.append(c3,c4); wrap.append(gridB);
+
+  const filtro = h('div','card');
+  const row = h('div','seg-row');
+  row.append(h('div','lbl','Carteira no período'),
+    segControl([['mes','Mês atual'],['ano','Ano']], estado.carteiraFiltro,
+      v=>{estado.carteiraFiltro=v; render();}, true));
+  filtro.append(row);
+  if (ent!=null && sai!=null){
+    const saldo = Number(ent)-Number(sai);
+    filtro.append(h('div','sub',
+      (estado.carteiraFiltro==='mes'?'Neste mês':'Neste ano')+': '+fmtNum(ent)+' entradas, '
+      +fmtNum(sai)+' saídas, saldo '+(saldo>=0?'+':'')+fmtNum(saldo)+'.'));
+  } else {
+    filtro.append(h('div','sub','Entradas e saídas do mês aparecem quando a API enviar resumoHome.entradasMes/saidasMes. O recorte do ano já está disponível.'));
+  }
+  filtro.style.marginTop='10px'; wrap.append(filtro);
+  return wrap;
+}
+
+/* ---------------- Financeiro: garantidoras ---------------- */
+function cardGarantidoras(){
+  const card = h('div','card');
+  const head = h('div','seg-row');
+  head.append(h('div','lbl','Concentração por garantidora'));
+  if (estado.garantidoraSel){
+    const limpar = h('button','chip','Todas ×'); limpar.type='button';
+    limpar.style.cssText='border:1.5px solid var(--border);background:#f8fafc;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;color:var(--navy)';
+    limpar.addEventListener('click', ()=>{estado.garantidoraSel=null; render();});
+    head.append(limpar);
+  }
+  card.append(head);
+  const map = {};
+  itensFin().forEach(i=>{
+    const g = i.garantidora || 'Não informada';
+    map[g] = map[g] || {valor:0, qtd:0};
+    map[g].valor += Number(i.ult_total)||0; map[g].qtd++;
+  });
+  const lista = Object.entries(map).sort((a,b)=>b[1].valor-a[1].valor);
+  const total = lista.reduce((s,[,o])=>s+o.valor,0);
+  if (!lista.length){ card.append(aguardando('Sem itens financeiros na resposta da API.')); return card; }
+  lista.forEach(([nome,obj])=>{
+    const pct = total ? obj.valor/total*100 : 0;
+    const b = h('button','hbar'+(estado.garantidoraSel===nome?' active':'')); b.type='button';
+    const top = h('div','hbar-top');
+    top.append(h('span','hbar-nome',nome));
+    const val = h('span','hbar-val num', fmtBRL0(obj.valor)+' ');
+    val.append(h('small',null, pct.toFixed(1).replace('.',',')+'% · '+obj.qtd+' cond.'));
+    top.append(val); b.append(top);
+    const track=h('div','hbar-track'); const fill=h('div','hbar-fill');
+    fill.style.width = Math.max(pct,1.5)+'%'; track.append(fill); b.append(track);
+    b.addEventListener('click', ()=>{
+      estado.garantidoraSel = estado.garantidoraSel===nome ? null : nome; render();
+    });
+    card.append(b);
+    if (estado.garantidoraSel===nome){
+      const condos = clientes().filter(c=>(c.garantidora||'Não informada')===nome)
+        .sort((a,b)=>String(a.condominio).localeCompare(String(b.condominio),'pt-BR'));
+      const box = h('div','lista-condos');
+      if (!condos.length) box.append(h('div','row','Nenhum condomínio listado para esta garantidora.'));
+      condos.forEach(c=>{
+        const row=h('div','row');
+        row.append(h('b',null,c.condominio||'—'),
+          h('span',null,(c.qtd_unidades?fmtNum(c.qtd_unidades)+' unid.':'')+(c.consultor?' · '+c.consultor:'')));
+        box.append(row);
       });
-      document.getElementById('contentScroll').scrollTop = 0;
+      card.append(box);
     }
+  });
+  card.append(h('div','sub','Toque numa garantidora para filtrar e ver os condomínios dela.'));
+  return card;
+}
+/* ---------------- Mandatos + próximos 30 dias ---------------- */
+function itemTimeline(dataRaw, titulo, desc, detalheLinhas, urgente, chave){
+  const b = h('button','tl-item'); b.type='button';
+  const d = parseData(dataRaw);
+  const dataBox = h('div','tl-data'+(urgente?' urgente':''));
+  dataBox.append(h('b',null, d?String(d.getDate()).padStart(2,'0'):'—'),
+                 h('span',null, d?MESES[d.getMonth()]:''));
+  const corpo = h('div','tl-corpo');
+  corpo.append(h('div','tl-titulo',titulo), h('div','tl-desc',desc));
+  if (chave && estado.mandatoAberto===chave && detalheLinhas){
+    const det = h('div','tl-detalhe');
+    detalheLinhas.forEach(l=>det.append(h('div',null,l)));
+    corpo.append(det);
+  }
+  b.append(dataBox, corpo);
+  if (chave) b.addEventListener('click', ()=>{
+    estado.mandatoAberto = estado.mandatoAberto===chave ? null : chave; render();
+  });
+  return b;
+}
+function cardMandatos(){
+  const card = h('div','card');
+  card.append(h('div','lbl','Mandatos vencendo — próximos 3 meses'));
+  const todos = mandatosOrdenados();
+  if (!todos.length){ card.append(h('div','sub','Nenhum mandato vencendo nos próximos 90 dias.')); return card; }
+  const faixas = [
+    ['Próximos 30 dias', c=>Number(c.dias_mandato)<=30],
+    ['31 a 60 dias', c=>Number(c.dias_mandato)>30 && Number(c.dias_mandato)<=60],
+    ['61 a 90 dias', c=>Number(c.dias_mandato)>60],
+  ];
+  faixas.forEach(([rotulo,filtro])=>{
+    const grupo = todos.filter(filtro);
+    if (!grupo.length) return;
+    const head = h('div','grupo-faixa');
+    head.append(h('span',null,rotulo), h('small',null,grupo.length+(grupo.length===1?' condomínio':' condomínios')));
+    card.append(head);
+    grupo.forEach(c=>{
+      const dias = Number(c.dias_mandato);
+      const desc = (dias<0 ? 'Vencido há '+Math.abs(dias)+' dias' : 'Vence em '+dias+' dias')
+        + (c.sindico ? ' · Síndico: '+c.sindico : '');
+      card.append(itemTimeline(c.fim_mandato, c.condominio||'—', desc, [
+        'Vencimento: '+fmtDataCurta(c.fim_mandato),
+        c.sindico ? 'Síndico: '+c.sindico+(c.tipo_sindico?' ('+c.tipo_sindico+')':'') : null,
+        c.consultor ? 'Consultor responsável: '+c.consultor : null,
+        c.qtd_unidades ? 'Unidades: '+fmtNum(c.qtd_unidades) : null,
+        c.garantidora ? 'Garantidora: '+c.garantidora : null,
+      ].filter(Boolean), dias<=30, 'mand-'+(c.cod_groupcom||c.condominio)));
+    });
+  });
+  return card;
+}
+function cardProximos30(){
+  const card = h('div','card');
+  card.append(h('div','lbl','Próximos 30 dias'));
+  const eventos = [];
+  clientes().filter(c=>c.dias_mandato!=null && Number(c.dias_mandato)>=0 && Number(c.dias_mandato)<=30)
+    .forEach(c=>eventos.push({data:c.fim_mandato, titulo:'Vencimento de mandato — '+(c.condominio||''),
+      desc:'Síndico: '+(c.sindico||'—')+' · preparar eleição'}));
+  const ag = DATA && DATA.assembleias && Array.isArray(DATA.assembleias.agendadas) ? DATA.assembleias.agendadas : [];
+  ag.forEach(a=>{
+    const d = parseData(a.data);
+    if (d && (d - new Date())/864e5 <= 30)
+      eventos.push({data:a.data, titulo:'Assembleia '+(a.tipo||'')+' — '+(a.condominio||''),
+        desc:[a.horario, a.presidente?'Presidente: '+a.presidente:null].filter(Boolean).join(' · ')});
+  });
+  eventos.sort((a,b)=>(parseData(a.data)||0)-(parseData(b.data)||0));
+  if (!eventos.length){
+    card.append(h('div','sub','Nenhum vencimento de mandato nos próximos 30 dias.'
+      + (ag.length?'':' Assembleias entram aqui quando a API enviar a agenda.')));
+    return card;
+  }
+  eventos.forEach(e=>card.append(itemTimeline(e.data, e.titulo, e.desc, null, false, null)));
+  return card;
+}
 
-    function showErr(msg) {
-      const el = document.getElementById('errBanner');
-      if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
-      el.textContent = msg; el.classList.add('show');
-    }
-
-    function updateNet() {
-      const online = navigator.onLine;
-      const el = document.getElementById('netPill');
-      el.textContent = online ? 'Online' : 'Offline';
-      el.className = 'pill ' + (online ? 'online' : 'offline');
-    }
-
-    function loadCache() {
-      try { const raw = localStorage.getItem(KEY_CACHE); if (raw) DATA = JSON.parse(raw); } catch (e) {}
-    }
-
-    async function fetchRemote(isManual) {
-      updateNet();
-      if (!navigator.onLine) {
-        if (isManual) showErr('Sem internet no momento. Exibindo o último dado salvo no aparelho.');
-        return;
-      }
-      const btn = document.getElementById('btnSync');
-      btn.textContent = 'Sincronizando...';
-      try {
-        const res = await fetch(API_URL + '?t=' + Date.now(), { method: 'GET', cache: 'no-store' });
-        const text = await res.text();
-        let json;
-        try { json = JSON.parse(text); } catch (parseErr) {
-          showErr('A API não retornou JSON. Verifique a implantação no Apps Script.');
-          btn.textContent = '↻ Atualizar'; return;
-        }
-        if (json && json.ok) {
-          DATA = json;
-          localStorage.setItem(KEY_CACHE, JSON.stringify(DATA));
-          showErr('');
-          renderAll();
-        } else {
-          showErr('Erro retornado pela planilha: ' + (json && json.error ? json.error : 'resposta inválida.'));
-        }
-      } catch (e) {
-        showErr('Falha ao conectar com o Google Apps Script. Exibindo o último dado salvo.');
-      }
-      btn.textContent = '↻ Atualizar';
-    }
-
-    function setFiltroCli(f) {
-      filtroCli = f;
-      document.getElementById('fcli-todos').classList.toggle('active', f === 'todos');
-      document.getElementById('fcli-mandato60').classList.toggle('active', f === 'mandato60');
-      renderClientes();
-    }
-
-    function toggleGar(g) {
-      if (selectedGar.has(g)) selectedGar.delete(g); else selectedGar.add(g);
-      renderFinanceiro();
-    }
-
-    function renderHome() {
-      const r = DATA.resumoHome || {};
-      document.getElementById('hUltComp').textContent = fmtComp(r.ultCompetencia);
-      document.getElementById('hFaturado').textContent = fmtBRL(r.faturadoUltMes);
-      document.getElementById('hConds').textContent = r.qtdCondominios || 0;
-      document.getElementById('hUnids').textContent = (r.totalUnidades || 0).toLocaleString('pt-BR');
-      document.getElementById('hEntradas').textContent = r.entradasAno || 0;
-      document.getElementById('hSaidas').textContent = r.saidasAno || 0;
-      document.getElementById('hMandatos').textContent = r.mandatos60d || 0;
-      if (r.assembleiasRealizadas !== undefined && r.assembleiasRealizadas !== null) {
-        document.getElementById('hAsm').textContent = r.assembleiasRealizadas;
-        document.getElementById('hAsmSub').textContent = r.assembleiasAgendadas ? `${r.assembleiasAgendadas} agend.` : '';
-      } else {
-        document.getElementById('hAsm').textContent = '—';
-        document.getElementById('hAsmSub').textContent = '';
-      }
-      if (DATA.updatedAt) {
-        const dt = new Date(DATA.updatedAt);
-        document.getElementById('updPill').textContent = dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      }
-    }
-
-    function renderFinanceiro() {
-      const itens = (DATA.financeiro && DATA.financeiro.itens) ? DATA.financeiro.itens : [];
-      const mapGar = {};
-      let totalGeral = 0;
-      itens.forEach(i => {
-        const g = i.garantidora || 'NÃO INFORMADA';
-        if (!mapGar[g]) mapGar[g] = { valor: 0, qtd: 0 };
-        mapGar[g].valor += Number(i.ult_total || i.media_90d) || 0;
-        mapGar[g].qtd++;
-        totalGeral += Number(i.ult_total || i.media_90d) || 0;
+/* ---------------- Operação ---------------- */
+function pctCor(p){ return p>=80?'#15803d':p>=40?'#d97706':'#b91c1c'; }
+function cardRateio(){
+  const card = h('div','card');
+  const rt = (DATA && DATA.producao && DATA.producao.rateio) || {};
+  const head = h('div','seg-row');
+  head.append(h('div','lbl','Rateio'+(rt.competencia&&rt.competencia!=='—'?' · '+rt.competencia:'')),
+              h('div','big num', (rt.pctGlobal||0)+'%'));
+  card.append(head);
+  const wrap = h('div','rateio-bar-wrap');
+  const track=h('div','rateio-track'); const fill=h('div','rateio-fill');
+  fill.style.width = Math.min(Math.max(Number(rt.pctGlobal)||0,0),100)+'%';
+  track.append(fill); wrap.append(track);
+  const marca=h('div','rateio-marca num',(rt.pctGlobal||0)+'%');
+  marca.style.left = Math.min(Math.max(Number(rt.pctGlobal)||0,4),96)+'%';
+  wrap.append(marca); card.append(wrap);
+  card.append(h('div','sub', fmtNum(rt.concluidos)+' de '+fmtNum(rt.total)+' condomínios finalizados'));
+  const gestores = Array.isArray(rt.gestores) ? rt.gestores : [];
+  gestores.forEach(g=>{
+    const box=h('div','cons');
+    const b=h('button','cons-head'); b.type='button';
+    const track2=h('div','cons-track'); const fill2=h('div','cons-fill');
+    fill2.style.width=Math.min(Math.max(Number(g.pct)||0,0),100)+'%';
+    fill2.style.background=pctCor(Number(g.pct)||0); track2.append(fill2);
+    const pct=h('span','cons-pct num',(g.pct||0)+'%'); pct.style.color=pctCor(Number(g.pct)||0);
+    b.append(h('span','cons-nome',g.nome||'—'), track2, pct);
+    b.addEventListener('click', ()=>{
+      estado.consAberto = estado.consAberto===g.nome ? null : g.nome; render();
+    });
+    box.append(b);
+    if (estado.consAberto===g.nome){
+      const fin = Number(g.concluidos)||0, atr = Number(g.atrasos)||0, tot = Number(g.total)||0;
+      const andamento = Math.max(tot-fin-atr,0);
+      const st=h('div','cons-status');
+      [[fin,'Finalizados'],[andamento,'Em andamento'],[atr,'Em atraso']].forEach(([n,rot])=>{
+        const d=h('div'); d.append(h('b','num',fmtNum(n)), h('span',null,rot)); st.append(d);
       });
-      const gars = Object.entries(mapGar).sort((a, b) => b[1].valor - a[1].valor);
-      document.getElementById('chipsGar').innerHTML = gars.map(([g]) =>
-        `<button class="chip ${selectedGar.has(g) ? 'active' : ''}" onclick="toggleGar('${g.replace(/'/g,"\\'")}')">${g}</button>`
-      ).join('');
-      document.getElementById('barGar').innerHTML = gars.map(([g, obj], idx) => {
-        const pct = totalGeral > 0 ? (obj.valor / totalGeral) * 100 : 0;
-        return `<div class="bar-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${g}: ${pct.toFixed(1)}%" onclick="toggleGar('${g.replace(/'/g,"\\'")}')"></div>`;
-      }).join('');
-      document.getElementById('tabelaGar').innerHTML = gars.map(([g, obj], idx) => {
-        const pct = totalGeral > 0 ? (obj.valor / totalGeral) * 100 : 0;
-        return `<div class="gar-row">
-          <span><strong style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${PALETTE[idx % PALETTE.length]};margin-right:6px;"></strong>${g} <small style="color:var(--muted)">(${obj.qtd})</small></span>
-          <strong>${fmtBRL(obj.valor)} <small style="color:var(--muted)">${pct.toFixed(1)}%</small></strong>
-        </div>`;
-      }).join('');
-      const filtrados = selectedGar.size ? itens.filter(i => selectedGar.has(i.garantidora)) : itens;
-      const somaUlt = filtrados.reduce((s, i) => s + (Number(i.ult_total) || 0), 0);
-      const soma90 = filtrados.reduce((s, i) => s + (Number(i.media_90d) || 0), 0);
-      const somaUnid = filtrados.reduce((s, i) => s + (Number(i.qtd_unidades) || 0), 0);
-      const baseCalc = somaUlt > 0 ? somaUlt : soma90;
-      document.getElementById('fUltMes').textContent = fmtBRL(somaUlt);
-      document.getElementById('fMedia90').textContent = fmtBRL(soma90);
-      document.getElementById('fTicketCond').textContent = fmtBRL(filtrados.length ? baseCalc / filtrados.length : 0);
-      document.getElementById('fTicketUnid').textContent = fmtBRL(somaUnid ? baseCalc / somaUnid : 0);
+      box.append(st);
     }
+    card.append(box);
+  });
+  if (!gestores.length) card.append(aguardando('A finalização por consultor aparece quando a API enviar producao.rateio.gestores.'));
+  return card;
+}
+function cardAssembleias(){
+  const card = h('div','card');
+  const asm = (DATA && DATA.assembleias) || null;
+  const r = resumo();
+  card.append(h('div','lbl','Assembleias agendadas no mês'));
+  const ag = asm && Array.isArray(asm.agendadas) ? asm.agendadas : null;
+  if (ag && ag.length){
+    ag.forEach(a=>{
+      const item=h('div','item-linha');
+      item.append(h('div','item-titulo', a.condominio||'—'));
+      item.append(h('div','item-desc',
+        [fmtDataCurta(a.data), a.horario, a.tipo, a.presidente?'Presidente: '+a.presidente:null]
+        .filter(Boolean).join(' · ')));
+      card.append(item);
+    });
+  } else if (ag){
+    card.append(h('div','sub','Nenhuma assembleia agendada neste mês.'));
+  } else {
+    card.append(aguardando('A agenda com condomínio, data, horário, tipo e presidente aparece quando a API enviar assembleias.agendadas.'
+      + (r.assembleiasAgendadas!=null ? ' Hoje a fonte informa '+fmtNum(r.assembleiasAgendadas)+' agendadas no total.' : '')));
+  }
+  const head=h('div','seg-row'); head.style.marginTop='14px';
+  head.append(h('div','lbl','Assembleias realizadas'),
+    segControl([['mes','Mês atual'],['ano','Ano']], estado.realizadasFiltro,
+      v=>{estado.realizadasFiltro=v; render();}, true));
+  card.append(head);
+  const realizadasMes = asm ? asm.realizadasMes : null;
+  const realizadasAno = asm ? asm.realizadasAno : (r.assembleiasRealizadas!=null ? r.assembleiasRealizadas : null);
+  const valor = estado.realizadasFiltro==='mes' ? realizadasMes : realizadasAno;
+  if (valor!=null){
+    card.append(h('div','destaque-num num', fmtNum(valor)));
+    card.append(h('div','sub', estado.realizadasFiltro==='mes'?'realizadas neste mês':'realizadas neste ano'));
+  } else {
+    card.append(aguardando('A quantidade do mês aparece quando a API enviar assembleias.realizadasMes.'));
+  }
+  return card;
+}
+function cardAtas(){
+  const card = h('div','card');
+  card.append(h('div','lbl','Atas pendentes'));
+  const atas = DATA && DATA.atas;
+  if (!atas){
+    card.append(aguardando('Os principais casos, as paradas há mais de 15 dias e os motivos com dias médios aparecem quando a API enviar o bloco atas (pendentes, paradasMais15, motivos, casos).'));
+    return card;
+  }
+  const grid=h('div','grid2');
+  const c1=h('div'); c1.append(h('div','destaque-num num',fmtNum(atas.pendentes)),h('div','sub','atas pendentes'));
+  const c2=h('div'); const n2=h('div','destaque-num num',fmtNum(atas.paradasMais15)); n2.style.color='var(--red)';
+  c2.append(n2,h('div','sub','paradas há mais de 15 dias'));
+  grid.append(c1,c2); card.append(grid);
+  if (Array.isArray(atas.motivos) && atas.motivos.length){
+    card.append(h('div','grupo-faixa','Principais motivos'));
+    const max = Math.max(...atas.motivos.map(m=>Number(m.qtd)||0))||1;
+    atas.motivos.slice(0,4).forEach(m=>{
+      const row=h('div','hbar'); row.style.cursor='default';
+      const top=h('div','hbar-top');
+      top.append(h('span','hbar-nome',m.motivo||m.status||'—'));
+      const val=h('span','hbar-val num',fmtNum(m.qtd)+' atas ');
+      val.append(h('small',null,'média de '+fmtNum(m.diasMedios)+' dias'));
+      top.append(val); row.append(top);
+      const track=h('div','hbar-track'); const fill=h('div','hbar-fill');
+      fill.style.width=Math.max((Number(m.qtd)||0)/max*100,3)+'%';
+      track.append(fill); row.append(track); card.append(row);
+    });
+  }
+  if (Array.isArray(atas.casos) && atas.casos.length){
+    card.append(h('div','grupo-faixa','Principais casos'));
+    atas.casos.forEach(c=>{
+      const item=h('div','item-linha');
+      item.append(h('div','item-titulo',c.condominio||'—'));
+      item.append(h('div','item-desc',
+        [c.etapa||c.status, c.diasParada!=null?c.diasParada+' dias parada':null].filter(Boolean).join(' · ')));
+      card.append(item);
+    });
+  }
+  return card;
+}
 
-    function renderClientes() {
-      const q = (document.getElementById('buscaCli').value || '').trim().toLowerCase();
-      const lista = (DATA.clientes || []).filter(c => {
-        if (filtroCli === 'mandato60' && !(c.dias_mandato !== null && c.dias_mandato <= 60)) return false;
-        if (!q) return true;
-        return `${c.condominio} ${c.cod_groupcom} ${c.sindico} ${c.consultor} ${c.garantidora}`.toLowerCase().includes(q);
-      });
-      document.getElementById('listaCli').innerHTML = lista.map((c, idx) => {
-        let badge = '<span class="badge b-ok">OK</span>';
-        if (c.dias_mandato !== null) {
-          if (c.dias_mandato < 0) badge = `<span class="badge b-err">Vencido</span>`;
-          else if (c.dias_mandato <= 60) badge = `<span class="badge b-warn">${c.dias_mandato}d</span>`;
-        }
-        return `<div class="cli-card" onclick="abrirFicha(${idx})">
-          <div class="cli-top">
-            <div class="cli-name">${c.condominio}</div>
-            ${badge}
-          </div>
-          <div class="cli-meta">
-            <strong>Síndico:</strong> ${c.sindico} • <strong>Mandato:</strong> ${fmtDataBR(c.fim_mandato)}<br>
-            <strong>Consultor:</strong> ${c.consultor} • <strong>Garant.:</strong> ${c.garantidora}
-          </div>
-        </div>`;
-      }).join('');
-      window.__CLI_FILTRADOS__ = lista;
-    }
+/* ---------------- Atendimento ---------------- */
+function cardAtendimento(){
+  const card = h('div','card');
+  const rec = (DATA && DATA.producao && DATA.producao.recepcao) || {};
+  const at = (DATA && DATA.atendimento) || null;
+  const grid=h('div','grid2');
+  const c1=h('div');
+  c1.append(h('div','lbl','Atendimentos no mês'),
+            h('div','destaque-num num', fmtNum(at&&at.mes!=null?at.mes:rec.mes)),
+            h('div','sub', rec.hoje!=null?fmtNum(rec.hoje)+' hoje':''));
+  const c2=h('div');
+  c2.append(h('div','lbl','Resolução no 1º contato'));
+  if (at && at.resolucaoPrimeiroContato!=null){
+    c2.append(h('div','destaque-num num', at.resolucaoPrimeiroContato+'%'),
+              h('div','sub','resolvidos sem retorno'));
+  } else {
+    c2.append(h('div','destaque-num','—'),
+              h('div','sub','aguardando fonte de dados'));
+  }
+  grid.append(c1,c2); card.append(grid);
+  if (!at || at.resolucaoPrimeiroContato==null){
+    const box=aguardando('A resolução no primeiro contato aparece quando a central de atendimento enviar atendimento.resolucaoPrimeiroContato. Volume do mês já vem da recepção.');
+    box.style.marginTop='12px'; card.append(box);
+  }
+  const sat=h('div','item-linha'); sat.style.marginTop='10px';
+  const satHead=h('div','seg-row');
+  satHead.append(h('div','lbl','Satisfação dos síndicos'), h('span','em-breve','EM BREVE'));
+  sat.append(satHead, h('div','sub','A forma de colher a pesquisa no atendimento será definida.'));
+  card.append(sat);
+  return card;
+}
 
-    function abrirFicha(idx) {
-      const c = (window.__CLI_FILTRADOS__ || [])[idx];
-      if (!c) return;
-      document.getElementById('mTitulo').textContent = c.condominio;
-      const campos = [
-        ['Código', c.cod_groupcom || '—'],
-        ['Endereço', c.endereco || '—'],
-        ['Cidade', c.cidade || '—'],
-        ['Consultor', c.consultor],
-        ['Síndico', c.sindico],
-        ['Tipo de Síndico', c.tipo_sindico],
-        ['Início Mandato', fmtDataBR(c.inicio_mandato)],
-        ['Fim Mandato', fmtDataBR(c.fim_mandato)],
-        ['Garantidora', c.garantidora],
-        ['Unidades', c.qtd_unidades || '—'],
-        ['CNPJ', c.cnpj]
-      ];
-      document.getElementById('mBody').innerHTML = campos.map(([k, v]) =>
-        `<div class="row-kv"><span>${k}</span><span>${v}</span></div>`
-      ).join('');
-      document.getElementById('modalCli').classList.add('open');
-    }
-    function fecharModal() { document.getElementById('modalCli').classList.remove('open'); }
+/* ---------------- Pontos de atenção (por último) ---------------- */
+function secaoPontos(){
+  const pontos = pontosAtencao();
+  if (!pontos.length) return null; /* só aparece quando existem */
+  const s = secao('alertas','alertas','Pontos de atenção e intervenção');
+  const card = h('div','card');
+  pontos.forEach(p=>{
+    const row=h('div','ponto');
+    const ico=h('div','ponto-ico'+(p.nivel==='red'?' red':'')); ico.append(svgIcone(ICO.alertas));
+    const corpo=h('div');
+    corpo.append(h('div','item-titulo',p.titulo), h('div','item-desc',p.desc||''));
+    row.append(ico,corpo); card.append(row);
+  });
+  s.append(card);
+  return s;
+}
 
-    function renderProducao() {
-      const rt = (DATA.producao && DATA.producao.rateio) ? DATA.producao.rateio : { gestores: [] };
-      const pctGlobal = rt.pctGlobal || 0;
-      const pctEl = document.getElementById('rGlobalPct');
-      pctEl.textContent = `${pctGlobal}%`;
-      pctEl.style.color = pctColor(pctGlobal);
-      document.getElementById('rGlobalBar').style.width = `${pctGlobal > 0 ? Math.max(pctGlobal, 3) : 0}%`;
-      const compTxt = rt.competencia && rt.competencia !== '—' ? ` na competência ${rt.competencia}` : '';
-      document.getElementById('rGlobalSub').textContent = `${rt.concluidos || 0} de ${rt.total || 0} condomínios finalizados${compTxt}`;
+/* ---------------- render geral ---------------- */
+function render(){
+  montaMenu();
+  const raiz = document.getElementById('conteudo'); raiz.textContent='';
+  const sInicio = secao('inicio','inicio','Início');
+  sInicio.append(cardsCarteira());
+  const sFin = secao('financeiro','financeiro','Financeiro');
+  sFin.append(cardFaturamento(), cardGarantidoras(), cardMandatos(), cardProximos30());
+  const sOp = secao('operacao','operacao','Operação');
+  sOp.append(cardRateio(), cardAssembleias(), cardAtas());
+  const sAt = secao('atendimento','atendimento','Atendimento');
+  sAt.append(cardAtendimento());
+  raiz.append(sInicio, sFin, sOp, sAt);
+  const sPontos = secaoPontos();
+  if (sPontos) raiz.append(sPontos);
+  observaSecoes();
+}
+/* ---------------- teste local (mock) ----------------
+   Só roda em localhost/arquivo com ?mock na URL. PIN de teste: 1234.
+   ?mock&sem-pontos testa o estado sem pontos de atenção. */
+function mockBuscar(pin){
+  return new Promise((resolve,reject)=>{
+    setTimeout(()=>{
+      if (pin !== '1234') return reject(new Error('PIN incorreto. Tente novamente.'));
+      resolve(mockDados());
+    }, 350);
+  });
+}
+function mockDados(){
+  const semPontos = new URLSearchParams(location.search).has('sem-pontos');
+  const hoje = new Date();
+  const emDias = n => { const d=new Date(hoje); d.setDate(d.getDate()+n);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const serie = [];
+  for (let ano=hoje.getFullYear()-1; ano<=hoje.getFullYear(); ano++)
+    for (let mes=1; mes<=12; mes++)
+      if (ano<hoje.getFullYear() || mes<=hoje.getMonth()+1)
+        serie.push({competencia:ano+'-'+String(mes).padStart(2,'0')+'-01',
+                    valor: Math.round(420000 + (ano-(hoje.getFullYear()-1))*36000 + mes*4200)});
+  return {
+    ok:true, updatedAt:new Date().toISOString(), diretor:{nome:'Diretor (teste)'},
+    resumoHome:{ ultCompetencia:emDias(-20), faturadoUltMes:486200, qtdCondominios:182,
+      totalUnidades:18420, entradasAno:9, saidasAno:4, entradasMes:1, saidasMes:0,
+      mandatos60d:7, assembleiasRealizadas:112, assembleiasAgendadas:6 },
+    financeiro:{ serie12m:serie, itens:[
+      {garantidora:'Garantidora Alfa', ult_total:210000, media_90d:205000, qtd_unidades:8200},
+      {garantidora:'Garantidora Beta', ult_total:150000, media_90d:148000, qtd_unidades:6100},
+      {garantidora:'Garantidora Gama', ult_total:126200, media_90d:121000, qtd_unidades:4120},
+    ]},
+    clientes:[
+      {condominio:'Residencial Ipê Amarelo', cod_groupcom:'101', sindico:'Marina Costa', tipo_sindico:'Moradora',
+       consultor:'Ana', garantidora:'Garantidora Alfa', qtd_unidades:240, dias_mandato:semPontos?200:12, fim_mandato:emDias(semPontos?200:12)},
+      {condominio:'Edifício Atlântico', cod_groupcom:'102', sindico:'Roberto Alves', tipo_sindico:'Profissional',
+       consultor:'Bruna', garantidora:'Garantidora Alfa', qtd_unidades:180, dias_mandato:45, fim_mandato:emDias(45)},
+      {condominio:'Condomínio Parque das Flores', cod_groupcom:'103', sindico:'Lúcia Prado', tipo_sindico:'Moradora',
+       consultor:'Ana', garantidora:'Garantidora Beta', qtd_unidades:320, dias_mandato:78, fim_mandato:emDias(78)},
+      {condominio:'Residencial Vista Alegre', cod_groupcom:'104', sindico:'Paulo Mendes', tipo_sindico:'Morador',
+       consultor:'Carla', garantidora:'Garantidora Gama', qtd_unidades:96, dias_mandato:200, fim_mandato:emDias(200)},
+    ],
+    producao:{
+      rateio:{ pctGlobal:87, concluidos:158, total:182, competencia:'dez/2026', gestores:[
+        {nome:'Ana', pct:96, concluidos:44, total:46, atrasos:semPontos?0:1},
+        {nome:'Bruna', pct:82, concluidos:37, total:45, atrasos:semPontos?0:4},
+        {nome:'Carla', pct:74, concluidos:34, total:46, atrasos:semPontos?0:6},
+        {nome:'Fernanda', pct:95, concluidos:43, total:45, atrasos:0},
+      ]},
+      recepcao:{ hoje:38, mes:612 },
+    },
+    assembleias:{
+      agendadas:[
+        {condominio:'Residencial Ipê Amarelo', data:emDias(6), horario:'19h30', tipo:'Ordinária', presidente:'Marina Costa'},
+        {condominio:'Edifício Atlântico', data:emDias(13), horario:'18h00', tipo:'Extraordinária', presidente:'Roberto Alves'},
+      ],
+      realizadasMes:11, realizadasAno:112,
+    },
+    atas:{ pendentes:15, paradasMais15:semPontos?0:7,
+      motivos:[
+        {motivo:'Aguardando assinatura do síndico', qtd:6, diasMedios:18},
+        {motivo:'Em cartório', qtd:4, diasMedios:12},
+        {motivo:'Aguardando documentos', qtd:3, diasMedios:9},
+        {motivo:'Em revisão jurídica', qtd:2, diasMedios:6},
+      ],
+      casos:[
+        {condominio:'Edifício Atlântico', etapa:'Aguardando assinatura do síndico', diasParada:23},
+        {condominio:'Residencial Vista Alegre', etapa:'Em cartório', diasParada:19},
+      ]},
+    atendimento:{ mes:612, resolucaoPrimeiroContato:71 },
+  };
+}
 
-      document.getElementById('listaGestores').innerHTML = (rt.gestores || []).length
-        ? rt.gestores.map(g => {
-          const atrasos = Number(g.atrasos) || 0;
-          const pill = atrasos > 0
-            ? `<span class="st-pill st-err">⚠ ${atrasos} atraso(s)</span>`
-            : `<span class="st-pill st-ok">No prazo</span>`;
-          const w = g.pct > 0 ? Math.max(g.pct, 4) : 0;
-          return `<div class="cons-card">
-            <div class="cons-head">
-              <span class="cons-name">${g.nome}</span>
-              <span class="cons-pct" style="color:${pctColor(g.pct)}">${g.pct}%</span>
-            </div>
-            <div class="rateio-track sm"><div class="rateio-fill" style="width:${w}%;"></div></div>
-            <div class="cons-foot">
-              <span>${g.concluidos} / ${g.total}</span>
-              ${pill}
-            </div>
-          </div>`;
-        }).join('')
-        : '<div style="grid-column:span 2;font-size:12px;color:var(--muted);">Nenhum consultor carregado.</div>';
-
-      const rec = (DATA.producao && DATA.producao.recepcao) ? DATA.producao.recepcao : {};
-      document.getElementById('pRecHoje').textContent = rec.hoje || 0;
-      document.getElementById('pRecMes').textContent = rec.mes || 0;
-    }
-
-    function renderAll() {
-      updateNet();
-      renderHome();
-      renderFinanceiro();
-      renderClientes();
-      renderProducao();
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    }
-    window.addEventListener('online', () => fetchRemote(false));
-    window.addEventListener('offline', updateNet);
-
-    loadCache();
-    renderAll();
-    fetchRemote(false);
-  </script>
+/* ---------------- boot ---------------- */
+montaPad(); desenhaDots();
+(function boot(){
+  /* limpa cache da versão antiga (sem expiração) */
+  try{ localStorage.removeItem('predial_app_executivo_cache_v5'); }catch(e){}
+  const pinSessao = sessionStorage.getItem(PIN_SESSION_KEY);
+  const cache = lerCache();
+  if (pinSessao && cache){
+    entrar(cache);
+    buscarDados(pinSessao).then(entrar).catch(()=>{ /* mantém cache fresco */ });
+  }
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+})();
+</script>
 </body>
 </html>

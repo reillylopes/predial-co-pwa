@@ -1,13 +1,21 @@
-const CACHE_NAME = 'predial-app-v7';
+/* Predial App — service worker
+   Estratégia: HTML sempre da rede primeiro (nunca prende versão velha),
+   imagens/manifest do cache com atualização em segundo plano.
+   A API (Apps Script) nunca passa por cache. */
+const CACHE_NAME = 'predial-app-v8-bi';
 const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './logopredial-branca.png',
+  './logopredial.png',
+  './logor2al.png'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -23,10 +31,35 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = event.request.url;
-  if (url.includes('script.google.com') || url.includes('googleusercontent.com')) {
+  if (event.request.method !== 'GET') return;
+  if (url.includes('script.google.com') || url.includes('googleusercontent.com')) return;
+
+  const isHTML = event.request.mode === 'navigate'
+    || url.endsWith('.html') || url.endsWith('/');
+  if (isHTML) {
+    /* rede primeiro; cache só como reserva offline */
+    event.respondWith(
+      fetch(event.request)
+        .then(res => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put('./index.html', clone)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
     return;
   }
+  /* demais arquivos: cache primeiro, atualiza em segundo plano */
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    caches.match(event.request).then(cached => {
+      const rede = fetch(event.request)
+        .then(res => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)).catch(() => {});
+          return res;
+        })
+        .catch(() => cached);
+      return cached || rede;
+    })
   );
 });

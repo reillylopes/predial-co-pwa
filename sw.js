@@ -2,7 +2,7 @@
    Estratégia: HTML sempre da rede primeiro (nunca prende versão velha),
    imagens/manifest do cache com atualização em segundo plano.
    A API (Apps Script) nunca passa por cache. */
-const CACHE_NAME = 'predial-app-v12-bi-predial';
+const CACHE_NAME = 'predial-app-v13-bi-predial';
 const ASSETS = [
   './manifest.json',
   './icon-192.png',
@@ -10,7 +10,8 @@ const ASSETS = [
   './apple-touch-icon.png',
   './logopredial-branca.png',
   './logopredial.png',
-  './logor2al.png'
+  './logor2al.png',
+  './logo-r2al.svg'
 ];
 
 self.addEventListener('install', event => {

@@ -482,7 +482,7 @@ function pontosAtencao(){
     desc:'Regularizar a eleição/renovação: ' + vencidos.slice(0,3).map(c=>c.condominio).join(', ') + (vencidos.length>3?' e outros':'') + '.'});
   if (em30.length) pontos.push({nivel:'amber', titulo: em30.length + (em30.length===1?' mandato vence':' mandatos vencem') + ' em até 30 dias',
     desc:'Preparar assembleia de eleição: ' + em30.slice(0,3).map(c=>c.condominio).join(', ') + (em30.length>3?' e outros':'') + '.'});
-  const gestores = (DATA && DATA.producao && DATA.producao.rateio && DATA.producao.rateio.gestores) || [];
+  const gestores = ((DATA && DATA.producao && DATA.producao.rateio && DATA.producao.rateio.gestores) || []).filter(g=>g && g.nome && g.nome !== 'Sem consultor');
   const comAtraso = gestores.filter(g=>Number(g.atrasos)>0);
   const totalAtrasos = comAtraso.reduce((s,g)=>s+Number(g.atrasos),0);
   if (totalAtrasos) pontos.push({nivel:'amber', titulo: totalAtrasos + (totalAtrasos===1?' rateio em atraso':' rateios em atraso'),
@@ -836,7 +836,7 @@ function cardRateio(){
   marca.style.left = Math.min(Math.max(Number(rt.pctGlobal)||0,4),96)+'%';
   wrap.append(marca); card.append(wrap);
   card.append(h('div','sub', fmtNum(rt.concluidos)+' de '+fmtNum(rt.total)+' condomínios finalizados'));
-  const gestores = Array.isArray(rt.gestores) ? rt.gestores : [];
+  const gestores = (Array.isArray(rt.gestores) ? rt.gestores : []).filter(g=>g && g.nome && g.nome !== 'Sem consultor');
   gestores.forEach(g=>{
     const box=h('div','cons');
     const b=h('button','cons-head'); b.type='button';
